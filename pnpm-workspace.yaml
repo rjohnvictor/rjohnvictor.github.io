@@ -1,2 +1,10 @@
+packages:
+  - '.'
+
+# Dependencies allowed to run install scripts (sharp: Next.js image optimisation)
 allowBuilds:
-  sharp: set this to true or false
+  sharp: true
+
+# Same rule for older pnpm 10 (e.g. on the deploy host)
+onlyBuiltDependencies:
+  - sharp
