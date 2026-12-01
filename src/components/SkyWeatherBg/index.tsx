@@ -21,8 +21,9 @@ interface RegionConfig {
 
 const DEFAULT_REGION_CODE = 'IN-BLR';
 const MORNING_WARP_OFFSET_HOURS = 2.5;
-// Matches TerrainScene: the morning theme shows early dawn.
+// Matches TerrainScene: morning is early dawn; evening by day is early night.
 const THEME_DAWN_AFTER_SUNRISE_H = 0.75;
+const THEME_EVENING_AFTER_SUNSET_H = 1.5;
 const MORNING_WARP_ENABLED_KEY = 'portfolio-sky-morning-warp-enabled';
 const MORNING_WARP_HOUR_KEY = 'portfolio-sky-morning-warp-hour';
 
@@ -144,7 +145,11 @@ export default function SkyWeatherBg({
     // The logo toggle's theme picks the sky (the slider still overrides it)
     const theme = useRjvTheme();
     const themedNow =
-        theme === 'light' ? rise + THEME_DAWN_AFTER_SUNRISE_H : now;
+        theme === 'light'
+            ? rise + THEME_DAWN_AFTER_SUNRISE_H
+            : realIsDay
+              ? (set + THEME_EVENING_AFTER_SUNSET_H) % 24
+              : now;
     const displayNow =
         manualNow ?? (morningWarp && !realIsDay ? warpHour : themedNow);
     const [top, bot] = skyColors(displayNow);

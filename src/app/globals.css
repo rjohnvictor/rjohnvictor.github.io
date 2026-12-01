@@ -30,21 +30,37 @@
     --shadow-rgb: 0, 0, 0;
     --area-interests: #8f9cab;
 
-    /* Glass surfaces: translucent panels over the terrain scene */
-    --glass-bg: linear-gradient(
-        145deg,
-        rgba(22, 27, 34, 0.94) 0%,
-        rgba(13, 17, 23, 0.88) 100%
+    /* Liquid glass (macOS style): a sheen across the top, a translucent
+       body the scene shows through, a bright rim and layered inner light.
+       The blur + saturation (--glass-filter) gives the "vibrancy". */
+    --glass-sheen: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0.03) 32%,
+        rgba(255, 255, 255, 0) 55%
     );
-    --glass-band: rgba(13, 17, 23, 0.92);
-    /* Content sections: dark enough that the terrain's glowing path
-       does not read as a line through the text */
-    --glass-section: rgba(8, 12, 16, 0.92);
-    --glass-border: rgba(230, 237, 243, 0.09);
-    --glass-border-hover: rgba(88, 166, 255, 0.45);
+    --glass-bg: var(--glass-sheen),
+        linear-gradient(
+            145deg,
+            rgba(26, 32, 42, 0.64) 0%,
+            rgba(13, 17, 23, 0.52) 100%
+        );
+    --glass-band: rgba(13, 17, 23, 0.7);
+    /* Content sections: translucent enough for the glass to read, dark
+       enough that the terrain's glowing path never runs through the text */
+    --glass-section: rgba(8, 12, 16, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-hover: rgba(88, 166, 255, 0.5);
     --glass-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 8px 32px rgba(0, 0, 0, 0.28);
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+        0 12px 40px rgba(0, 0, 0, 0.38);
+    /* Buttons, pills and chips: the same glass, lighter */
+    --glass-control-bg: var(--glass-sheen), rgba(255, 255, 255, 0.06);
+    --glass-control-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 /* Morning: dawn — the 3D sky's indigo-to-ember sunrise carried into the
@@ -72,18 +88,31 @@ html[data-theme='light'] {
     --shadow-rgb: 0, 0, 0;
     --area-interests: #ab9a90;
 
-    --glass-bg: linear-gradient(
-        145deg,
-        rgba(38, 30, 44, 0.94) 0%,
-        rgba(24, 19, 32, 0.88) 100%
+    --glass-sheen: linear-gradient(
+        180deg,
+        rgba(255, 236, 214, 0.11) 0%,
+        rgba(255, 236, 214, 0.03) 32%,
+        rgba(255, 236, 214, 0) 55%
     );
-    --glass-band: rgba(24, 19, 32, 0.92);
-    --glass-section: rgba(15, 13, 30, 0.9);
-    --glass-border: rgba(246, 236, 226, 0.09);
-    --glass-border-hover: rgba(245, 138, 60, 0.45);
+    --glass-bg: var(--glass-sheen),
+        linear-gradient(
+            145deg,
+            rgba(44, 34, 52, 0.62) 0%,
+            rgba(24, 19, 32, 0.5) 100%
+        );
+    --glass-band: rgba(24, 19, 32, 0.7);
+    --glass-section: rgba(15, 13, 30, 0.8);
+    --glass-border: rgba(255, 236, 214, 0.15);
+    --glass-border-hover: rgba(245, 138, 60, 0.5);
     --glass-shadow:
-        inset 0 1px 0 rgba(255, 220, 190, 0.06),
-        0 8px 32px rgba(0, 0, 0, 0.3);
+        inset 0 1px 0 rgba(255, 228, 200, 0.22),
+        inset 0 -1px 0 rgba(255, 228, 200, 0.05),
+        inset 0 0 0 1px rgba(255, 228, 200, 0.03),
+        0 12px 40px rgba(0, 0, 0, 0.4);
+    --glass-control-bg: var(--glass-sheen), rgba(255, 236, 214, 0.06);
+    --glass-control-shadow:
+        inset 0 1px 0 rgba(255, 228, 200, 0.2),
+        0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 :root {
@@ -107,22 +136,27 @@ html[data-theme='light'] {
     --area-backend: #d95926;
     --area-cloudDevops: #199e70;
 
-    --glass-filter: blur(14px) saturate(140%);
+    --glass-filter: blur(24px) saturate(185%);
 }
 
 /* No backdrop blur, or the reader asked for less transparency: solid panels */
+/* `:root[data-theme]` so these also beat the morning theme's own values */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root {
+    :root,
+    :root[data-theme] {
         --glass-bg: var(--bg-card);
         --glass-band: var(--bg-card);
         --glass-section: var(--bg);
+        --glass-control-bg: var(--bg-subtle);
     }
 }
 @media (prefers-reduced-transparency: reduce) {
-    :root {
+    :root,
+    :root[data-theme] {
         --glass-bg: var(--bg-card);
         --glass-band: var(--bg-card);
         --glass-section: var(--bg);
+        --glass-control-bg: var(--bg-subtle);
         --glass-filter: none;
     }
 }
@@ -341,8 +375,9 @@ body::before {
         font-size: 0.91rem;
     }
 
-    /* Reduce section vertical padding on phones */
-    section {
+    /* Reduce section vertical padding on phones. The hero keeps its own:
+       its top padding has to clear the fixed header. */
+    section:not(#hero) {
         padding-top: 4rem !important;
         padding-bottom: 4rem !important;
     }

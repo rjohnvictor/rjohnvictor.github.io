@@ -118,16 +118,28 @@ function renderTemplate(templateText, vars) {
     return rendered;
 }
 
+const MONTHS = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/* Same rule as src/data/portfolio/career.ts: whole years since the start of
+   the first role ("Nov 2017 - …"), ticking over on each anniversary. */
+function yearsOfExperience(experience, now = new Date()) {
+    const [month, year] = experience[0].period.split(' - ')[0].split(' ');
+    const start = new Date(Number(year), Math.max(0, MONTHS.indexOf(month)), 1);
+    let years = now.getFullYear() - start.getFullYear();
+    if (
+        now.getMonth() < start.getMonth() ||
+        (now.getMonth() === start.getMonth() && now.getDate() < start.getDate())
+    )
+        years -= 1;
+    return years;
+}
+
 function main() {
     const dict = JSON.parse(readText('messages/en.json'));
 
-    const hero = evalLiteral(
-        extractLiteral(readText('src/data/portfolio/hero.ts'), 'HERO'),
-    );
-    const personal = evalLiteral(
-        extractLiteral(readText('src/data/portfolio/personal.ts'), 'PERSONAL'),
-        { HERO: hero },
-    );
     const skills = evalLiteral(
         extractLiteral(readText('src/data/portfolio/skills.ts'), 'SKILLS'),
     );
@@ -136,6 +148,11 @@ function main() {
             readText('src/data/portfolio/experience.ts'),
             'EXPERIENCE',
         ),
+    );
+    // personal.ts imports YEARS_EXPERIENCE from career.ts; mirror it here
+    const personal = evalLiteral(
+        extractLiteral(readText('src/data/portfolio/personal.ts'), 'PERSONAL'),
+        { YEARS_EXPERIENCE: yearsOfExperience(experience) },
     );
     const achievementIds = evalLiteral(
         extractLiteral(

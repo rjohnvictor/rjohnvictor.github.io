@@ -35,6 +35,9 @@ export interface Dictionary {
         technicalContributions: string;
         projects: string;
         contact: string;
+        themeHintToMorning: string;
+        themeHintToEvening: string;
+        themeHintDismiss: string;
     };
     commandPalette: {
         title: string;

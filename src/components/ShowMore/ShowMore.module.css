@@ -125,3 +125,12 @@
         transition: none;
     }
 }
+
+/* ─── Liquid glass controls (tokens in globals.css) ─── */
+.button {
+    background: var(--glass-control-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-control-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}

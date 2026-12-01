@@ -113,16 +113,19 @@ export function ShowMoreButton({
     list,
     controls,
     dict,
+    className,
 }: {
     list: ReturnType<typeof useShowMore>;
     controls?: string;
     dict: Dictionary;
+    /** Extra styling, e.g. to sit as the last chip in a row of chips */
+    className?: string;
 }) {
     if (!list.hasMore) return null;
     return (
         <button
             type="button"
-            className={styles.button}
+            className={className ? `${styles.button} ${className}` : styles.button}
             onClick={list.toggle}
             aria-expanded={list.expanded}
             aria-controls={controls}

@@ -316,3 +316,12 @@
         padding: 0.9rem;
     }
 }
+
+/* ─── Liquid glass controls (tokens in globals.css) ─── */
+.professionalCtaSecondary {
+    background: var(--glass-control-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-control-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}

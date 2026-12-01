@@ -197,7 +197,7 @@
     line-height: 1.55;
 }
 
-/* Narrower screens: two columns, then a sideways-scrolling board. */
+/* Narrower screens: two columns, then one stacked column on phones. */
 @media (max-width: 1100px) {
     .board {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -207,15 +207,7 @@
 
 @media (max-width: 640px) {
     .board {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        padding-bottom: 0.5rem;
-    }
-
-    .column {
-        flex: 0 0 85%;
-        scroll-snap-align: start;
+        grid-template-columns: 1fr;
     }
 }
 
@@ -231,4 +223,13 @@
         transform: none;
         transition: none;
     }
+}
+
+/* ─── Liquid glass controls (tokens in globals.css) ─── */
+.theme {
+    background: var(--glass-control-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-control-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
 }

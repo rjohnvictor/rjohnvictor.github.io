@@ -150,34 +150,117 @@ const LogoArt = memo(function LogoArt() {
     );
 });
 
+const HINT_SEEN_KEY = 'rjv-theme-hint-seen';
+const HINT_DELAY_MS = 1500;
+const HINT_SHOW_MS = 9000;
+
+export interface ThemeHintText {
+    toMorning: string;
+    toEvening: string;
+    dismiss: string;
+}
+
+function hintAlreadyHandled(): boolean {
+    try {
+        return localStorage.getItem(HINT_SEEN_KEY) === '1' || hasSavedChoice();
+    } catch {
+        return true;
+    }
+}
+
+function rememberHintSeen() {
+    try {
+        localStorage.setItem(HINT_SEEN_KEY, '1');
+    } catch {
+        /* storage unavailable: the hint may show again next visit */
+    }
+}
+
+/*
+ * First visit only: a pulse around the logo and a small bubble saying the
+ * logo switches the theme. Gone once the visitor uses it, dismisses it, or
+ * after a few seconds; never shown to someone who already chose a theme.
+ */
+function useFirstVisitHint(enabled: boolean) {
+    const [show, setShow] = useState(false);
+    useEffect(() => {
+        if (!enabled || hintAlreadyHandled()) return;
+        const showId = window.setTimeout(() => setShow(true), HINT_DELAY_MS);
+        const hideId = window.setTimeout(() => {
+            setShow(false);
+            rememberHintSeen();
+        }, HINT_DELAY_MS + HINT_SHOW_MS);
+        return () => {
+            window.clearTimeout(showId);
+            window.clearTimeout(hideId);
+        };
+    }, [enabled]);
+    const dismiss = useCallback(() => {
+        setShow(false);
+        rememberHintSeen();
+    }, []);
+    return { show, dismiss };
+}
+
 /** The RJV logo, acting as the morning/evening switch. */
-export function RjvThemeToggle({ className }: { className?: string }) {
+export function RjvThemeToggle({
+    className,
+    hint,
+}: {
+    className?: string;
+    /** First-visit hint text (localised); no hint without it */
+    hint?: ThemeHintText;
+}) {
     const theme = useRjvTheme();
     const [switching, setSwitching] = useState(false);
+    const firstVisit = useFirstVisitHint(Boolean(hint));
     useClockTheme();
 
-    const toggle = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        switchThemeWithReveal(getRjvTheme() === 'dark' ? 'light' : 'dark', {
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2,
-        });
-        setSwitching(true);
-        window.setTimeout(() => setSwitching(false), 1000);
-    }, []);
+    const toggle = useCallback(
+        (event: React.MouseEvent<HTMLButtonElement>) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            switchThemeWithReveal(getRjvTheme() === 'dark' ? 'light' : 'dark', {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+            });
+            firstVisit.dismiss();
+            setSwitching(true);
+            window.setTimeout(() => setSwitching(false), 1000);
+        },
+        [firstVisit],
+    );
 
     const next = theme === 'dark' ? 'morning' : 'evening';
+    const showHint = Boolean(hint) && firstVisit.show;
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={theme === 'dark'}
-            aria-label={`Switch to ${next} theme`}
-            title={`Switch to ${next} theme`}
-            className={`logo-toggle${switching ? ' switching' : ''}${className ? ` ${className}` : ''}`}
-            onClick={toggle}
-        >
-            <LogoArt />
-        </button>
+        <span className="logo-toggle-wrap">
+            <button
+                type="button"
+                role="switch"
+                aria-checked={theme === 'dark'}
+                aria-label={`Switch to ${next} theme`}
+                title={`Switch to ${next} theme`}
+                aria-describedby={showHint ? 'rjv-theme-hint' : undefined}
+                className={`logo-toggle${switching ? ' switching' : ''}${showHint ? ' hinting' : ''}${className ? ` ${className}` : ''}`}
+                onClick={toggle}
+            >
+                <LogoArt />
+            </button>
+            {showHint && hint && (
+                <span id="rjv-theme-hint" className="logo-hint" role="status">
+                    <span className="logo-hint-text">
+                        {theme === 'dark' ? hint.toMorning : hint.toEvening}
+                    </span>
+                    <button
+                        type="button"
+                        className="logo-hint-close"
+                        aria-label={hint.dismiss}
+                        onClick={firstVisit.dismiss}
+                    >
+                        ×
+                    </button>
+                </span>
+            )}
+        </span>
     );
 }

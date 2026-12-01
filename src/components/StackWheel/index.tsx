@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import {
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 import { FEATURED_PROJECTS } from '@/data/portfolio/projects';
 import { SKILLS, WORK_SPAN_KEYS } from '@/data/portfolio/skills';
 import {
@@ -11,6 +18,7 @@ import {
 } from '@/data/portfolio/stack';
 import type { Dictionary } from '@/types/dictionary';
 import Clusters from './Clusters';
+import { ShowMoreButton, useShowMore } from '@/components/ShowMore';
 import styles from './StackWheel.module.css';
 
 /*
@@ -23,8 +31,28 @@ import styles from './StackWheel.module.css';
 
 const SIZE = 1000;
 const C = SIZE / 2;
-const R_PROJECT = 165;
+// Wide enough for 8 project boxes to sit apart on the inner ring
+const R_PROJECT = 198;
 const R_TECH = 285;
+// Phones hide the wheel's labels (see the CSS), so the view crops to the
+// rings and dots and they fill the card
+const COMPACT_HALF = R_TECH + 35;
+const COMPACT_VIEWBOX = `${C - COMPACT_HALF} ${C - COMPACT_HALF} ${COMPACT_HALF * 2} ${COMPACT_HALF * 2}`;
+const COMPACT_QUERY = '(max-width: 900px)';
+
+function subscribeCompact(onChange: () => void) {
+    const mq = window.matchMedia(COMPACT_QUERY);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+}
+
+function useCompactWheel(): boolean {
+    return useSyncExternalStore(
+        subscribeCompact,
+        () => window.matchMedia(COMPACT_QUERY).matches,
+        () => false,
+    );
+}
 const DEG = Math.PI / 180;
 const LINE = 19; // label line height, viewBox units
 
@@ -142,7 +170,7 @@ function layout() {
 const LAYOUT = layout();
 
 /* A project's title as at most two short lines for its label on the wheel. */
-function wrapTitle(title: string, max = 16): string[] {
+function wrapTitle(title: string, max = 14): string[] {
     const lines: string[] = [];
     for (const word of title.split(' ')) {
         const cur = lines[lines.length - 1];
@@ -163,9 +191,35 @@ function linkPath(from: number, to: number) {
 
 export default function StackWheel({ dict }: { dict: Dictionary }) {
     const { projects, techs } = LAYOUT;
+    const compact = useCompactWheel();
     const [hover, setHover] = useState<Active>(null);
     const [pinned, setPinned] = useState<Active>(null);
     const active = hover ?? pinned;
+    const projectListRef = useRef<HTMLOListElement>(null);
+    const activeProjectId = active?.kind === 'project' ? active.id : null;
+
+    // Phones: the project row scrolls sideways, so bring the highlighted
+    // project's chip into view. Only the row moves, never the page.
+    useEffect(() => {
+        const list = projectListRef.current;
+        if (!compact || !list || !activeProjectId) return;
+        const chip = list.querySelector<HTMLElement>(
+            `[data-project="${activeProjectId}"]`,
+        );
+        if (!chip) return;
+        const listBox = list.getBoundingClientRect();
+        const chipBox = chip.getBoundingClientRect();
+        const reduce = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+        list.scrollTo({
+            left:
+                list.scrollLeft +
+                (chipBox.left - listBox.left) -
+                (listBox.width - chipBox.width) / 2,
+            behavior: reduce ? 'auto' : 'smooth',
+        });
+    }, [compact, activeProjectId]);
     const [view, setView] = useState<'projects' | 'spans'>('projects');
 
     const titleOf = (id: string) =>
@@ -212,6 +266,25 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
         const t = techs.find((x) => x.name === active.name)!;
         return { projects: new Set(t.projects), techs: new Set([t.name]) };
     }, [active, projects, techs]);
+
+    // Phones: long chip lists start collapsed. A traced project's
+    // technologies move to the front, so they show while collapsed.
+    const tagOrder = useMemo(
+        () =>
+            compact && lit
+                ? [
+                      ...techs.filter((t) => lit.techs.has(t.name)),
+                      ...techs.filter((t) => !lit.techs.has(t.name)),
+                  ]
+                : techs,
+        [compact, lit, techs],
+    );
+    const spanList = useShowMore(WORK_SPAN_KEYS, 8);
+    const tagList = useShowMore(tagOrder, 12);
+    const visibleSpans = compact ? spanList.visible : WORK_SPAN_KEYS;
+    const visibleTags = compact ? tagList.visible : tagOrder;
+    const spansId = useId();
+    const tagsId = useId();
 
     // A link is lit when it touches the active node.
     const linkLit = (projectId: string, tech: string) =>
@@ -292,7 +365,7 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
             <div className={styles.layout}>
                 <div className={styles.side}>
                 {/* Project list: the keyboard and touch way in */}
-                <ol className={styles.projectList}>
+                <ol ref={projectListRef} className={styles.projectList}>
                     {projects.map((p) => {
                         const next = { kind: 'project', id: p.id } as const;
                         return (
@@ -300,6 +373,7 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                                 <button
                                     type="button"
                                     className={styles.projectButton}
+                                    data-project={p.id}
                                     data-lit={!lit || lit.projects.has(p.id)}
                                     aria-pressed={
                                         pinned?.kind === 'project' &&
@@ -319,8 +393,11 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
 
                 {/* What the work spans beyond any one stack */}
                 <p className={styles.sideLabel}>{dict.skills.workSpans}</p>
-                <ul className={styles.spans}>
-                    {WORK_SPAN_KEYS.map((key) => {
+                <ul
+                    id={spansId}
+                    className={`${styles.spans} ${compact ? spanList.animationClass : ''}`}
+                >
+                    {visibleSpans.map((key) => {
                         const label = dict.skills.spanItems[key];
                         // Technical spans light their technologies.
                         if (!SPAN_TECH[key])
@@ -353,6 +430,16 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                             </li>
                         );
                     })}
+                    {compact && spanList.hasMore && (
+                        <li>
+                            <ShowMoreButton
+                                list={spanList}
+                                controls={spansId}
+                                dict={dict}
+                                className={styles.moreChip}
+                            />
+                        </li>
+                    )}
                 </ul>
                 </div>
 
@@ -371,7 +458,8 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                 ) : (
                     <svg
                         className={styles.wheel}
-                        viewBox={`0 0 ${SIZE} ${SIZE}`}
+                        data-active={lit ? 'true' : 'false'}
+                        viewBox={compact ? COMPACT_VIEWBOX : `0 0 ${SIZE} ${SIZE}`}
                         role="img"
                         aria-label={`${dict.featuredWork.chartTitle}: ${projects
                             .map(
@@ -469,6 +557,13 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                                         rx={12}
                                         className={styles.projectDot}
                                     />
+                                    {/* Phones: a marker in place of the box */}
+                                    <circle
+                                        cx={n.x}
+                                        cy={n.y}
+                                        r={18}
+                                        className={styles.projectPin}
+                                    />
                                     <text
                                         x={n.x}
                                         y={n.y - ((lines.length - 1) * LINE) / 2}
@@ -493,8 +588,11 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                 )}
 
                 {/* Small screens: the same tracing, as tags */}
-                <ul className={styles.tagCloud}>
-                    {techs.map((t) => (
+                <ul
+                    id={tagsId}
+                    className={`${styles.tagCloud} ${compact ? tagList.animationClass : ''}`}
+                >
+                    {visibleTags.map((t) => (
                         <li
                             key={t.name}
                             className={styles.tag}
@@ -507,6 +605,16 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                             {t.name}
                         </li>
                     ))}
+                    {compact && tagList.hasMore && (
+                        <li>
+                            <ShowMoreButton
+                                list={tagList}
+                                controls={tagsId}
+                                dict={dict}
+                                className={styles.moreChip}
+                            />
+                        </li>
+                    )}
                 </ul>
             </div>
 

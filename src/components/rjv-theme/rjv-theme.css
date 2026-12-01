@@ -37,3 +37,16 @@ html.theme-revealing *{-webkit-backdrop-filter:none!important;backdrop-filter:no
    into it; the moon keeps its 0.1s lag behind the sun. */
 html.theme-revealing .rjv-logo .sunpos,html.theme-revealing .rjv-logo .day,html.theme-revealing .rjv-logo .night,html.theme-revealing .rjv-logo .gl{transition-delay:60ms}
 html.theme-revealing .rjv-logo .moonpos{transition-delay:160ms}
+
+/* First-visit hint (RjvThemeToggle): a pulse around the logo and a bubble
+   under it saying the logo switches the theme */
+.logo-toggle-wrap{position:relative;display:inline-flex}
+.logo-toggle.hinting{animation:rjv-hint-pulse 1.8s ease-out infinite;border-radius:16px}
+@keyframes rjv-hint-pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb,88,166,255),.55)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb,88,166,255),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb,88,166,255),0)}}
+.logo-hint{position:absolute;top:calc(100% + 12px);left:0;z-index:5;display:flex;align-items:center;gap:.5rem;width:max-content;max-width:min(78vw,280px);padding:.55rem .55rem .55rem .8rem;border-radius:12px;background:var(--bg-card);border:1px solid rgba(var(--accent-rgb,88,166,255),.45);box-shadow:0 10px 28px rgba(0,0,0,.35);color:var(--text-primary);font-size:.8125rem;line-height:1.35;animation:rjv-hint-in .35s cubic-bezier(.2,.8,.2,1)}
+.logo-hint::before{content:'';position:absolute;top:-6px;left:16px;width:10px;height:10px;background:var(--bg-card);border-left:1px solid rgba(var(--accent-rgb,88,166,255),.45);border-top:1px solid rgba(var(--accent-rgb,88,166,255),.45);transform:rotate(45deg)}
+.logo-hint-close{appearance:none;border:0;background:none;color:var(--text-muted);font-size:1.1rem;line-height:1;padding:.1rem .3rem;border-radius:6px}
+.logo-hint-close:hover{color:var(--text-primary)}
+.logo-hint-close:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@keyframes rjv-hint-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.logo-toggle.hinting{animation:none;box-shadow:0 0 0 3px rgba(var(--accent-rgb,88,166,255),.55)}.logo-hint{animation:none}}

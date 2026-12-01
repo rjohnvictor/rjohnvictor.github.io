@@ -322,7 +322,13 @@ export default function Navbar({ dict, locale }: Props) {
             >
                 <div className={styles.inner}>
                     <div className={styles.brand}>
-                        <RjvThemeToggle />
+                        <RjvThemeToggle
+                            hint={{
+                                toMorning: dict.nav.themeHintToMorning,
+                                toEvening: dict.nav.themeHintToEvening,
+                                dismiss: dict.nav.themeHintDismiss,
+                            }}
+                        />
                     </div>
 
                     {/* Desktop nav */}

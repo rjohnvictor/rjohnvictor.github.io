@@ -8,7 +8,10 @@
         "featuredWork": "Featured Work",
         "technicalContributions": "Technical Contributions",
         "projects": "Projects",
-        "contact": "Contact"
+        "contact": "Contact",
+        "themeHintToMorning": "Tap the logo to switch to morning",
+        "themeHintToEvening": "Tap the logo to switch to evening",
+        "themeHintDismiss": "Dismiss"
     },
     "commandPalette": {
         "title": "Quick navigation",

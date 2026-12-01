@@ -462,10 +462,11 @@ function getSolarClock(
 }
 
 /*
- * Morning theme: the sky is always early dawn. Evening is untouched and
- * follows the live clock.
+ * Morning theme: the sky is always early dawn. Evening follows the live
+ * clock at night, and shows early night during real daytime.
  */
 const THEME_MORNING_AFTER_SUNRISE_H = 0.75;
+const THEME_EVENING_AFTER_SUNSET_H = 1.5;
 // Morning flag, pole and trail share one sunrise yellow
 const MORNING_TRAIL_YELLOW = 0xffc61a;
 
@@ -475,6 +476,12 @@ function getThemedSolarClock(date: Date = new Date()): SolarClock {
     // Morning is always early dawn, whatever the hour
     if (theme === 'light')
         return getSolarClock(date, live.rise + THEME_MORNING_AFTER_SUNRISE_H);
+    // Evening during real daytime shows early night; at night, the live sky
+    if (theme === 'dark' && live.isDay)
+        return getSolarClock(
+            date,
+            (live.set + THEME_EVENING_AFTER_SUNSET_H) % 24,
+        );
     return live;
 }
 
@@ -1021,17 +1028,6 @@ export default function TerrainScene() {
         const pathGlow2 = new THREE.Line(pathLineGeo, pathGlowMat2);
         scene.add(pathGlow2);
 
-        // Morning: a dirt trail with body, faded in by applyMorning()
-        const trailGeo = new THREE.TubeGeometry(pathCurve, 240, 0.045, 6, false);
-        const trailMat = new THREE.MeshBasicMaterial({
-            color: MORNING_TRAIL_YELLOW,
-            transparent: true,
-            opacity: 0,
-            depthWrite: false,
-        });
-        const trailMesh = new THREE.Mesh(trailGeo, trailMat);
-        trailMesh.visible = false;
-        scene.add(trailMesh);
 
         /* ── Clouds ───────────────────────────────────────── */
         const cloudTex = makeCloudTexture();
@@ -1063,6 +1059,195 @@ export default function TerrainScene() {
             sprite.position.set(d.x, d.y, d.z);
             scene.add(sprite);
             clouds.push({ sprite, speed: d.speed, wrapX: 28 });
+        }
+
+        /* ── Trees (both themes); morning only: leaves and birds ── */
+        // Trees are tinted per theme in applyMorning; leaves and birds fade
+        // in with the morning blend and are hidden at night.
+
+        // Deterministic scatter, so the forest is the same on every load
+        let seed = 7;
+        const rand = () => {
+            seed = (seed * 16807) % 2147483647;
+            return (seed - 1) / 2147483646;
+        };
+
+        // Trees: low-poly pines on the slopes, clear of the trail, the river
+        // and the summit, thinning out with height like a real tree line
+        const pathXAt = (z: number) => {
+            const t = (12 - z) / (12 - peak.z);
+            return (
+                peak.x * t + Math.sin(t * Math.PI * 1.2) * 1.2 * (1 - t)
+            );
+        };
+        const treeGeo = new THREE.ConeGeometry(0.26, 0.95, 6);
+        treeGeo.translate(0, 0.47, 0); // base on the ground
+        const treeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        // Night: a cool dark-blue cast; morning: the dawn greens as they are
+        const treeNightTint = new THREE.Color(0x4a5d80);
+        const treeDayTint = new THREE.Color(0xffffff);
+        const TREE_COUNT = 360;
+        const trees = new THREE.InstancedMesh(treeGeo, treeMat, TREE_COUNT);
+        const treeTones = [0x2c3a2a, 0x34452f, 0x263224, 0x3d4a2c, 0x2f3b33];
+        {
+            const m = new THREE.Matrix4();
+            const q = new THREE.Quaternion();
+            const tint = new THREE.Color();
+            let placed = 0;
+            for (let tries = 0; placed < TREE_COUNT && tries < 6000; tries++) {
+                const x = -19 + rand() * 38;
+                const z = -18 + rand() * 29; // keep clear of the camera
+                const h = terrainHJS(x, z);
+                if (h < -0.6) continue; // river bed
+                if (Math.abs(x - riverCxJS(z)) < 1.3) continue;
+                if (z > peak.z - 1 && z < 12.5 && Math.abs(x - pathXAt(z)) < 0.9)
+                    continue;
+                if (h > peak.y - 2.2) continue; // bare summit
+                if (rand() > 1 - h / (peak.y + 1)) continue; // tree line
+                const sc = 0.65 + rand() * 0.75;
+                q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI);
+                m.compose(
+                    new THREE.Vector3(x, h - 0.05, z),
+                    q,
+                    new THREE.Vector3(sc, sc * (0.85 + rand() * 0.4), sc),
+                );
+                trees.setMatrixAt(placed, m);
+                trees.setColorAt(
+                    placed,
+                    tint.setHex(treeTones[Math.floor(rand() * treeTones.length)]),
+                );
+                placed++;
+            }
+            trees.count = placed;
+        }
+        treeMat.color.copy(treeNightTint);
+        scene.add(trees);
+
+        // Leaves: small tumbling leaves carried across on the breeze
+        const leafCv = document.createElement('canvas');
+        leafCv.width = 64;
+        leafCv.height = 32;
+        {
+            const cx = leafCv.getContext('2d')!;
+            cx.fillStyle = '#ffffff';
+            cx.beginPath();
+            cx.moveTo(2, 16);
+            cx.quadraticCurveTo(32, -6, 62, 16);
+            cx.quadraticCurveTo(32, 38, 2, 16);
+            cx.fill();
+        }
+        const leafTex = new THREE.CanvasTexture(leafCv);
+        const leafGeo = new THREE.PlaneGeometry(0.2, 0.1);
+        const leafMat = new THREE.MeshBasicMaterial({
+            map: leafTex,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+        });
+        const LEAF_COUNT = 70;
+        const leaves = new THREE.InstancedMesh(leafGeo, leafMat, LEAF_COUNT);
+        const leafTones = [0xe0892b, 0xc96a1f, 0xd9a441, 0x9c7a2a, 0xb4471b];
+        const leafState = Array.from({ length: LEAF_COUNT }, () => ({
+            x: -16 + rand() * 32,
+            y: 0.5 + rand() * 8.5,
+            z: -6 + rand() * 20,
+            vx: 0.9 + rand() * 1.1, // breeze, left to right
+            vy: -(0.15 + rand() * 0.35),
+            sway: rand() * Math.PI * 2,
+            spin: 1.5 + rand() * 3,
+            rx: rand() * Math.PI,
+            rz: rand() * Math.PI,
+        }));
+        {
+            const tint = new THREE.Color();
+            leafState.forEach((_, i) =>
+                leaves.setColorAt(
+                    i,
+                    tint.setHex(leafTones[Math.floor(rand() * leafTones.length)]),
+                ),
+            );
+        }
+        leaves.visible = false;
+        scene.add(leaves);
+
+        // Birds: a loose V of silhouettes with flapping wings, crossing the sky
+        const wingGeo = new THREE.BufferGeometry();
+        wingGeo.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(
+                [0, 0, 0, 0.55, 0.1, 0, 0.2, -0.06, 0],
+                3,
+            ),
+        );
+        const birdMat = new THREE.MeshBasicMaterial({
+            color: 0x1b1020,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0,
+            fog: false,
+        });
+        const BIRD_OFFSETS = [
+            [0, 0],
+            [-0.9, -0.45],
+            [-1.8, -0.9],
+            [-0.9, 0.45],
+            [-1.8, 0.9],
+            [-2.8, -1.3],
+            [-2.6, 1.4],
+        ];
+        const birds = BIRD_OFFSETS.map(([dx, dz], i) => {
+            const bird = new THREE.Group();
+            const left = new THREE.Mesh(wingGeo, birdMat);
+            const right = new THREE.Mesh(wingGeo, birdMat);
+            right.scale.x = -1;
+            bird.add(left, right);
+            bird.scale.setScalar(0.55 + (i % 3) * 0.08);
+            scene.add(bird);
+            return { bird, left, right, dx, dz, phase: rand() * Math.PI * 2 };
+        });
+        const flock = { x: -24, y: 8.2, z: -9 };
+        let morningTime = 0;
+
+        function updateMorningLife(dt: number) {
+            morningTime += dt;
+            // Leaves drift right and down, swaying and tumbling; wrap around
+            const m = new THREE.Matrix4();
+            const q = new THREE.Quaternion();
+            const e = new THREE.Euler();
+            const one = new THREE.Vector3(1, 1, 1);
+            leafState.forEach((l, i) => {
+                l.x += l.vx * dt;
+                l.y += l.vy * dt + Math.sin(morningTime * 1.3 + l.sway) * 0.25 * dt;
+                l.rx += l.spin * dt;
+                l.rz += l.spin * 0.6 * dt;
+                if (l.x > 17 || l.y < -0.5) {
+                    l.x = -17 + rand() * 4;
+                    l.y = 3 + rand() * 6.5;
+                }
+                e.set(l.rx, morningTime * 0.4 + l.sway, l.rz);
+                q.setFromEuler(e);
+                m.compose(new THREE.Vector3(l.x, l.y, l.z), q, one);
+                leaves.setMatrixAt(i, m);
+            });
+            leaves.instanceMatrix.needsUpdate = true;
+
+            // The flock crosses left to right with a gentle rise and fall
+            flock.x += 1.7 * dt;
+            if (flock.x > 26) flock.x = -26;
+            const bob = Math.sin(morningTime * 0.5) * 0.4;
+            for (const b of birds) {
+                b.bird.position.set(
+                    flock.x + b.dx,
+                    flock.y + bob + Math.sin(morningTime * 0.9 + b.phase) * 0.12,
+                    flock.z + b.dz,
+                );
+                // Wings flap up and down about the axis facing the camera;
+                // the mirrored right wing turns the other way so both lift
+                const flap = Math.sin(morningTime * 9 + b.phase) * 0.6;
+                b.left.rotation.z = flap;
+                b.right.rotation.z = -flap;
+            }
         }
 
         /* ── Rain (Power mode) ────────────────────────────── */
@@ -1174,8 +1359,8 @@ export default function TerrainScene() {
             document.documentElement.getAttribute('data-theme') === 'light';
         let morningTarget = isMorningTheme() ? 1 : 0;
         let morningMix = morningTarget;
-        // Own frame time for the blend: the scene's THREE.Timer is never
-        // update()d, so its delta is always 0
+        // The morning blend keeps its own frame time (wall clock), so it also
+        // runs under reduced motion, where the scene's delta is held at 0
         let morningLastTs = performance.now();
 
         /* Theme switch: sweep the sky forward through time, from the hour
@@ -1196,6 +1381,7 @@ export default function TerrainScene() {
         const cloudDay = new THREE.Color(1, 0.8, 0.66);
         const flagNight = new THREE.Color(cfg.flagColor);
         const flagDay = new THREE.Color(MORNING_TRAIL_YELLOW);
+        const pathNight = new THREE.Color(cfg.pathColor);
         let flagDayBlend = false;
 
         function applyMorning() {
@@ -1208,11 +1394,20 @@ export default function TerrainScene() {
                     .copy(cloudNight)
                     .lerp(cloudDay, k);
 
-            // Trail: neon line by night, solid dirt trail by morning
-            trailMat.opacity = 0.92 * k;
-            trailMesh.visible = k > 0.01;
+            // Morning: clouds clear, leaves and birds appear; trees warm up
+            const life = k > 0.01;
+            treeMat.color.copy(treeNightTint).lerp(treeDayTint, k);
+            leaves.visible = life && !rm;
+            leafMat.opacity = 0.9 * k;
+            birdMat.opacity = 0.85 * k;
+            for (const b of birds) b.bird.visible = life && !rm;
+            for (const { sprite } of clouds) sprite.visible = k < 0.99;
+
+            // Trail: the same 1px line in both themes. By morning it turns
+            // sunrise yellow and its glow passes hide (additive light can't
+            // show on a bright ground; see the blending switch below)
+            pathLineMat.color.copy(pathNight).lerp(flagDay, k);
             const neon = k < 0.6;
-            pathLine.visible = neon;
             pathGlow.visible = neon;
             pathGlow2.visible = neon;
 
@@ -1223,10 +1418,13 @@ export default function TerrainScene() {
             const day = k > 0.5;
             if (day !== flagDayBlend) {
                 flagDayBlend = day;
-                poleMat.blending = day
+                const blend = day
                     ? THREE.NormalBlending
                     : THREE.AdditiveBlending;
+                poleMat.blending = blend;
                 poleMat.needsUpdate = true;
+                pathLineMat.blending = blend;
+                pathLineMat.needsUpdate = true;
             }
         }
 
@@ -1321,7 +1519,11 @@ export default function TerrainScene() {
             // Poll shared storage so sky/terrain stay in sync even if an event was missed.
             readMorningWarpFromStorage();
 
-            const delta = rm ? 0 : clock.getDelta();
+            // THREE.Timer only advances when update() is called each frame.
+            // Cap the step so the gap after a pause (hidden tab, theme reveal)
+            // doesn't arrive as one huge jump.
+            clock.update();
+            const delta = rm ? 0 : Math.min(clock.getDelta(), 1 / 20);
             const elapsed = rm ? 2.5 : clock.getElapsed();
 
             const morningNow = performance.now();
@@ -1336,6 +1538,7 @@ export default function TerrainScene() {
             }
             const morningDt = Math.min(0.1, (morningNow - morningLastTs) / 1000);
             morningLastTs = morningNow;
+            if (!rm && morningMix * sunUp > 0.01) updateMorningLife(morningDt);
             if (morningMix !== morningTarget || sunUp !== sunUpTarget) {
                 morningMix += (morningTarget - morningMix) * Math.min(1, morningDt * 2.5);
                 if (Math.abs(morningTarget - morningMix) < 0.002)
@@ -1447,10 +1650,10 @@ export default function TerrainScene() {
                     sprite.position.x += speed * (1 + boost);
                     const m = sprite.material as THREE.SpriteMaterial;
                     const cloudLift = weatherRef.cloud01 * 0.42;
-                    m.opacity = Math.min(
-                        0.85,
-                        cfg.cloudOpacity + cloudLift + morningMix * sunUp * 0.3,
-                    );
+                    // Clouds clear away in the morning theme
+                    m.opacity =
+                        Math.min(0.85, cfg.cloudOpacity + cloudLift) *
+                        (1 - morningMix * sunUp);
                     if (sprite.position.x > wrapX) sprite.position.x = -wrapX;
                 }
             }
@@ -1556,8 +1759,16 @@ export default function TerrainScene() {
             pathLineMat.dispose();
             pathGlowMat.dispose();
             pathGlowMat2.dispose();
-            trailGeo.dispose();
-            trailMat.dispose();
+            treeGeo.dispose();
+            treeMat.dispose();
+            trees.dispose();
+            leafGeo.dispose();
+            leafMat.dispose();
+            leafTex.dispose();
+            leaves.dispose();
+            wingGeo.dispose();
+            birdMat.dispose();
+
             cloudTex.dispose();
             for (const { sprite } of clouds)
                 (sprite.material as THREE.SpriteMaterial).dispose();

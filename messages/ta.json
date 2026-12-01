@@ -8,7 +8,10 @@
         "featuredWork": "முக்கிய பணிகள்",
         "technicalContributions": "தொழில்நுட்ப பங்களிப்புகள்",
         "projects": "திட்டங்கள்",
-        "contact": "தொடர்பு"
+        "contact": "தொடர்பு",
+        "themeHintToMorning": "காலை தீமுக்கு மாற லோகோவைத் தட்டவும்",
+        "themeHintToEvening": "மாலை தீமுக்கு மாற லோகோவைத் தட்டவும்",
+        "themeHintDismiss": "மூடு"
     },
     "commandPalette": {
         "title": "விரைவு வழிசெலுத்தல்",

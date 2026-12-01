@@ -324,6 +324,18 @@
     font-weight: 600;
 }
 
+/* Phone marker for a project (see the max-width: 900px block) */
+.projectPin {
+    display: none;
+    fill: var(--bg-card);
+    stroke: var(--accent);
+    stroke-width: 5;
+}
+
+.wheel[data-active='true'] .project[data-lit='true'] .projectPin {
+    fill: var(--accent);
+}
+
 /* ─── Tag cloud (small screens) ───────────────────────────── */
 .tagCloud {
     display: none;
@@ -344,6 +356,19 @@
     color: var(--text-secondary);
     font-size: 0.8125rem;
     transition: opacity 0.2s ease;
+}
+
+/* "Show more" as the last chip of a chip row (phones). Scoped to the lists
+   so it outranks the shared ShowMore button styles whatever the CSS order. */
+.spans .moreChip,
+.tagCloud .moreChip {
+    margin-top: 0;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 .tag[data-lit='false'] {
@@ -409,13 +434,74 @@
     flex-shrink: 0;
 }
 
-@media (max-width: 900px) {
+/* Tablets and small laptops: side by side, the wheel would shrink until its
+   labels are unreadable, so it goes under the list at full card width */
+@media (max-width: 1200px) {
     .layout {
         grid-template-columns: 1fr;
     }
 
     .wheel {
+        max-width: 760px;
+    }
+}
+
+/* Phones: the wheel stays as a map — dots, curves and project markers that
+   light up from the list. Its text would be ~6px here, so names come from
+   the caption and the tags below instead. */
+@media (max-width: 900px) {
+    /* minmax(0, …) + min-width: 0, or the one-line chip row's full width
+       becomes the column's minimum and stretches the card and the wheel */
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side,
+    .wheel {
+        min-width: 0;
+    }
+
+    .wheel {
+        max-width: 100%;
+    }
+
+    .techLabel,
+    .projectDot,
+    .projectLabel {
         display: none;
+    }
+
+    .projectPin {
+        display: inline;
+    }
+
+    /* Projects as a sideways-swipe row of chips, so the wheel sits right
+       under them instead of after eight full-width rows */
+    .projectList {
+        flex-direction: row;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        gap: 0.5rem;
+        padding: 0.25rem 0.1rem 0.6rem;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    .projectList::-webkit-scrollbar {
+        display: none;
+    }
+
+    .projectList > li {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+    }
+
+    .projectButton {
+        width: auto;
+        white-space: nowrap;
+        padding: 0.5rem 0.9rem;
+        border-radius: 999px;
+        border-color: var(--glass-border);
     }
 
     .tagCloud {
@@ -431,4 +517,20 @@
     .projectButton {
         transition: none;
     }
+}
+
+/* ─── Liquid glass controls (tokens in globals.css) ─── */
+.views {
+    background: var(--glass-control-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-control-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+.span,
+.tag {
+    background: var(--glass-control-bg);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }

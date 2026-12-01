@@ -2,7 +2,7 @@
 
 <h1 align="center">Hello, I'm R. John Victor</h1>
 
-<h3 align="center">Solutions Engineer • Platform Engineer • UI/UX Engineer</h3>
+<h3 align="center">Software Architecture · Cloud Platforms · AI Engineering</h3>
 
 <p align="center">Building things that stand the test of time.</p>
 
@@ -30,7 +30,7 @@
 
 ## ✨ Engineer who cares about the craft.
 
-I'm R. John Victor, a Full Stack Software Engineer based in India with over 8 years of experience. I specialize in building web applications and cloud-native systems that are fast, maintainable, and built to last.
+I'm R. John Victor, a Full Stack Software Engineer based in India with over 9 years of experience. I specialize in building web applications and cloud-native systems that are fast, maintainable, and built to last.
 
 My work spans the full stack — from pixel-precise UIs in React and Next.js to distributed backend services in NestJS and Go, running on AWS and Kubernetes. I'm comfortable owning features from architecture through deployment.
 
@@ -70,13 +70,13 @@ AI / LLMs • RAG • LangChain • Platform Engineering • Distributed Systems
 
 <p align="center"><sub><strong>🧭 Experience</strong></sub></p>
 
-## 🏗️ Where I've worked.
+## 🏗️ The journey so far.
 
 ### Meltwater
-Solutions Engineer Level 4 (May 2018 - Present)
+Solutions Engineer Level 4 (Nov 2017 - Present)
 
 Career progression:
-Intern -> Junior Engineer -> Junior Solutions Engineer -> Solutions Engineer Level 1 -> Level 2 -> Level 3 -> Level 4
+Intern -> Junior Engineer -> Junior Solutions Engineer -> Solutions Engineer Level 1 -> Solutions Engineer Level 2 -> Solutions Engineer Level 3 -> Level 4
 
 Key contributions:
 - Lead end-to-end delivery of enterprise applications and custom solutions, overseeing architecture, implementation, deployment, and production support.
@@ -138,7 +138,13 @@ React • Next.js • TypeScript • D3.js • Leiden • Graph Algorithms
 Role:
 Technical Lead • Solution Architecture • Frontend Engineering • Data Visualization • Performance Optimization • UX Design
 
-### 2) Active Display
+### 2) AI-Powered Surveillance & MCP Integration
+Working on enterprise AI integrations, MCP-based tool orchestration, dynamic reporting, and automated intelligence workflows.
+
+Tech:
+MCP • NestJS • TypeScript • AWS • Kubernetes
+
+### 3) Active Display
 Delivered a configurable dashboard platform adopted by 60+ enterprise customers.
 
 Highlights:
@@ -152,7 +158,7 @@ Angular • Node.js • MongoDB • REST APIs • Docker
 Role:
 Technical Lead • Architecture • Dashboard Development • Backend APIs • Production Release
 
-### 3) Skrift Pressroom
+### 4) Skrift Pressroom
 Built enterprise newsroom capabilities used by over 500 organizations.
 
 Highlights:
@@ -162,7 +168,7 @@ Highlights:
 Tech:
 React • Next.js • Node.js • AWS
 
-### 4) Real-Time Content Intelligence Platform (2025)
+### 5) Real-Time Content Intelligence Platform (2025)
 Built a configurable enterprise homepage that aggregated live news from Australia's leading publishers in near real time.
 
 Highlights:
@@ -175,7 +181,7 @@ Next.js • React • Node.js • Server-Sent Events (SSE) • Web Crawlers • 
 Role:
 Technical Lead • Solution Architecture • Real-Time Systems • AI Integration • Frontend Engineering • Backend Engineering
 
-### 5) Enterprise Dashboards
+### 6) Enterprise Dashboards
 Designed and delivered configurable dashboard solutions across cybersecurity, media intelligence, and enterprise products for diverse customer use cases.
 
 Highlights:
@@ -188,7 +194,13 @@ Highcharts • REST APIs • Dashboard • Integrations
 Role:
 Technical Lead • Solution Architecture • Frontend Architecture • Dashboard Engineering • State Management • Integration Design
 
-### 6) Platform Engineering
+### 7) Enterprise Analytics & Custom Widgets
+Developed and integrated specialized analytics widgets, network visualizations, and Excel export capabilities within an enterprise dashboard platform.
+
+Tech:
+React • Next.js • TypeScript • ExcelJS • REST APIs
+
+### 8) Platform Engineering
 Migrated engineering teams from Drone CI to GitHub Actions.
 
 Highlights:
