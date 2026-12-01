@@ -52,7 +52,7 @@
     "about": {
         "label": "About",
         "heading": "Engineer who cares about the craft.",
-        "p1": "I'm {name}, a Full Stack Software Engineer based in {location} with over {years} years of experience. I specialize in building web applications and cloud-native systems that are fast, maintainable, and built to last.",
+        "p1": "I'm {name}, a Solutions Engineer based in {location} with over {years} years of experience. I design and deliver enterprise software end to end, spanning product interfaces, backend services, and cloud platforms, with a growing focus on AI integration.",
         "p2": "My work spans the full stack — from pixel-precise UIs in React and Next.js to distributed backend services in NestJS and Go, running on AWS and Kubernetes. I'm comfortable owning features from architecture through deployment.",
         "p3": "I believe great software comes from clarity of purpose, disciplined architecture, and a relentless focus on the people who use and maintain it.",
         "quickFacts": "Quick Facts",

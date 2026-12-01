@@ -2,7 +2,7 @@
 
 <h1 align="center">Hello, I'm R. John Victor</h1>
 
-<h3 align="center">Software Architecture · Cloud Platforms · AI Engineering</h3>
+<h3 align="center">Solutions Engineer</h3>
 
 <p align="center">Building things that stand the test of time.</p>
 
@@ -30,7 +30,7 @@
 
 ## ✨ Engineer who cares about the craft.
 
-I'm R. John Victor, a Full Stack Software Engineer based in India with over 9 years of experience. I specialize in building web applications and cloud-native systems that are fast, maintainable, and built to last.
+I'm R. John Victor, a Solutions Engineer based in India with over 9 years of experience. I design and deliver enterprise software end to end, spanning product interfaces, backend services, and cloud platforms, with a growing focus on AI integration.
 
 My work spans the full stack — from pixel-precise UIs in React and Next.js to distributed backend services in NestJS and Go, running on AWS and Kubernetes. I'm comfortable owning features from architecture through deployment.
 
@@ -139,7 +139,7 @@ Role:
 Technical Lead • Solution Architecture • Frontend Engineering • Data Visualization • Performance Optimization • UX Design
 
 ### 2) AI-Powered Surveillance & MCP Integration
-Working on enterprise AI integrations, MCP-based tool orchestration, dynamic reporting, and automated intelligence workflows.
+Contributing to enterprise AI integrations — MCP-based tool orchestration, AI-assisted reporting and automated intelligence workflows — from architecture and integration planning through implementation.
 
 Tech:
 MCP • NestJS • TypeScript • AWS • Kubernetes
@@ -195,7 +195,7 @@ Role:
 Technical Lead • Solution Architecture • Frontend Architecture • Dashboard Engineering • State Management • Integration Design
 
 ### 7) Enterprise Analytics & Custom Widgets
-Developed and integrated specialized analytics widgets, network visualizations, and Excel export capabilities within an enterprise dashboard platform.
+Built reusable analytics widgets, network visualizations, and Excel export capabilities within an enterprise dashboard platform.
 
 Tech:
 React • Next.js • TypeScript • ExcelJS • REST APIs

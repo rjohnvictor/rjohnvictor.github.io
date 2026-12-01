@@ -50,6 +50,22 @@ function extractLiteral(sourceText, exportName) {
             continue;
         }
 
+        // Skip comments, so an apostrophe in one ("the card's name") isn't
+        // read as the start of a string
+        if (!inSingle && !inDouble && !inTemplate && ch === '/') {
+            const next = sourceText[j + 1];
+            if (next === '/') {
+                const eol = sourceText.indexOf('\n', j);
+                j = eol < 0 ? sourceText.length : eol;
+                continue;
+            }
+            if (next === '*') {
+                const end = sourceText.indexOf('*/', j + 2);
+                j = end < 0 ? sourceText.length : end + 1;
+                continue;
+            }
+        }
+
         if (!inDouble && !inTemplate && ch === "'") {
             inSingle = !inSingle;
             continue;
