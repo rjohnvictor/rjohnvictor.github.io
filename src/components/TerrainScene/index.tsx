@@ -485,6 +485,16 @@ function getThemedSolarClock(date: Date = new Date()): SolarClock {
     return live;
 }
 
+/*
+ * Where the sun or moon sits on its arc (0 = rising, 0.5 = setting), taken
+ * from the live clock: the sun's real place by day, the moon's by night.
+ * The theme only picks the sky; the body always follows the current time,
+ * so a theme that doesn't match the real hour uses the same progress.
+ */
+function liveArcPhase(date: Date = new Date()): number {
+    return getSolarClock(date).sunPhase % 0.5;
+}
+
 function celestialPos(
     phase: number,
     radius: number,
@@ -582,7 +592,9 @@ export default function TerrainScene() {
             alpha: false,
             powerPreference: 'high-performance',
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, LITE ? 1.5 : 2));
+        renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio, LITE ? 1.5 : 2),
+        );
         renderer.setClearColor(0x000000, 1);
         container.appendChild(renderer.domElement);
 
@@ -714,7 +726,12 @@ export default function TerrainScene() {
         scene.add(moonGlowSprite);
 
         /* ── Terrain mesh ─────────────────────────────────── */
-        const terrainGeo = new THREE.PlaneGeometry(44, 44, LITE ? 56 : 80, LITE ? 56 : 80);
+        const terrainGeo = new THREE.PlaneGeometry(
+            44,
+            44,
+            LITE ? 56 : 80,
+            LITE ? 56 : 80,
+        );
         terrainGeo.rotateX(-Math.PI / 2);
 
         const terrainMat = new THREE.ShaderMaterial({
@@ -1032,7 +1049,6 @@ export default function TerrainScene() {
         const pathGlow2 = new THREE.Line(pathLineGeo, pathGlowMat2);
         scene.add(pathGlow2);
 
-
         /* ── Clouds ───────────────────────────────────────── */
         const cloudTex = makeCloudTexture();
         interface Cloud {
@@ -1080,9 +1096,7 @@ export default function TerrainScene() {
         // and the summit, thinning out with height like a real tree line
         const pathXAt = (z: number) => {
             const t = (12 - z) / (12 - peak.z);
-            return (
-                peak.x * t + Math.sin(t * Math.PI * 1.2) * 1.2 * (1 - t)
-            );
+            return peak.x * t + Math.sin(t * Math.PI * 1.2) * 1.2 * (1 - t);
         };
         const treeGeo = new THREE.ConeGeometry(0.26, 0.95, 6);
         treeGeo.translate(0, 0.47, 0); // base on the ground
@@ -1104,12 +1118,19 @@ export default function TerrainScene() {
                 const h = terrainHJS(x, z);
                 if (h < -0.6) continue; // river bed
                 if (Math.abs(x - riverCxJS(z)) < 1.3) continue;
-                if (z > peak.z - 1 && z < 12.5 && Math.abs(x - pathXAt(z)) < 0.9)
+                if (
+                    z > peak.z - 1 &&
+                    z < 12.5 &&
+                    Math.abs(x - pathXAt(z)) < 0.9
+                )
                     continue;
                 if (h > peak.y - 2.2) continue; // bare summit
                 if (rand() > 1 - h / (peak.y + 1)) continue; // tree line
                 const sc = 0.65 + rand() * 0.75;
-                q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI);
+                q.setFromAxisAngle(
+                    new THREE.Vector3(0, 1, 0),
+                    rand() * Math.PI,
+                );
                 m.compose(
                     new THREE.Vector3(x, h - 0.05, z),
                     q,
@@ -1118,7 +1139,9 @@ export default function TerrainScene() {
                 trees.setMatrixAt(placed, m);
                 trees.setColorAt(
                     placed,
-                    tint.setHex(treeTones[Math.floor(rand() * treeTones.length)]),
+                    tint.setHex(
+                        treeTones[Math.floor(rand() * treeTones.length)],
+                    ),
                 );
                 placed++;
             }
@@ -1168,7 +1191,9 @@ export default function TerrainScene() {
             leafState.forEach((_, i) =>
                 leaves.setColorAt(
                     i,
-                    tint.setHex(leafTones[Math.floor(rand() * leafTones.length)]),
+                    tint.setHex(
+                        leafTones[Math.floor(rand() * leafTones.length)],
+                    ),
                 ),
             );
         }
@@ -1259,7 +1284,9 @@ export default function TerrainScene() {
             const one = new THREE.Vector3(1, 1, 1);
             leafState.forEach((l, i) => {
                 l.x += l.vx * dt;
-                l.y += l.vy * dt + Math.sin(morningTime * 1.3 + l.sway) * 0.25 * dt;
+                l.y +=
+                    l.vy * dt +
+                    Math.sin(morningTime * 1.3 + l.sway) * 0.25 * dt;
                 l.rx += l.spin * dt;
                 l.rz += l.spin * 0.6 * dt;
                 if (l.x > 17 || l.y < -0.5) {
@@ -1280,7 +1307,9 @@ export default function TerrainScene() {
             for (const b of birds) {
                 b.bird.position.set(
                     flock.x + b.dx,
-                    flock.y + bob + Math.sin(morningTime * 0.9 + b.phase) * 0.12,
+                    flock.y +
+                        bob +
+                        Math.sin(morningTime * 0.9 + b.phase) * 0.12,
                     flock.z + b.dz,
                 );
                 // Wings flap up and down about the axis facing the camera;
@@ -1294,8 +1323,10 @@ export default function TerrainScene() {
             bats.forEach((v, i) => {
                 const b = birds[i];
                 v.bat.position.set(
-                    b.bird.position.x + Math.sin(morningTime * 3.1 + b.phase) * 0.18,
-                    b.bird.position.y + Math.sin(morningTime * 4.3 + b.phase * 2) * 0.12,
+                    b.bird.position.x +
+                        Math.sin(morningTime * 3.1 + b.phase) * 0.18,
+                    b.bird.position.y +
+                        Math.sin(morningTime * 4.3 + b.phase * 2) * 0.12,
                     b.bird.position.z,
                 );
                 const flutter =
@@ -1402,7 +1433,15 @@ export default function TerrainScene() {
             if (!rm && shownHour !== null) {
                 const span = (((to - shownHour) % 24) + 24) % 24;
                 if (span > 0.01) {
-                    sweep = { from: shownHour, span, start: performance.now() };
+                    const fromSolar = getSolarClock(new Date(), shownHour);
+                    sweep = {
+                        from: shownHour,
+                        span,
+                        start: performance.now(),
+                        fromIsDay: fromSolar.isDay,
+                        q0: fromSolar.sunPhase % 0.5,
+                        q1: targetSolar().sunPhase % 0.5,
+                    };
                     sweepHour = shownHour;
                 }
             }
@@ -1423,8 +1462,15 @@ export default function TerrainScene() {
            on show to the new theme's hour (sun sets / night rolls to dawn) */
         const SKY_SWEEP_MS = 1600;
         let shownHour: number | null = null;
-        let sweep: { from: number; span: number; start: number } | null =
-            null;
+        let sweep: {
+            from: number;
+            span: number;
+            start: number;
+            fromIsDay: boolean;
+            // Sky arc phase at the start / end of the sweep
+            q0: number;
+            q1: number;
+        } | null = null;
         let sweepHour: number | null = null;
         let lastWash = '';
         const easeInOut = (t: number) =>
@@ -1510,7 +1556,30 @@ export default function TerrainScene() {
             }
             applyMorning();
 
-            const sp = celestialPos(solar.sunPhase, 18, 12);
+            // Sun / moon follow the live clock (the sky keeps the theme's hour).
+            // The warp slider sets the time on purpose, so it keeps its own.
+            const warping =
+                morningWarpRef.current &&
+                typeof morningWarpHourRef.current === 'number';
+            let arc = warping ? solar.sunPhase % 0.5 : liveArcPhase();
+            if (sweep && sweepHour !== null && !warping) {
+                // Theme switch: the old body sets from its live place, then
+                // the new one rises up to the same live place
+                const q = solar.sunPhase % 0.5;
+                arc =
+                    solar.isDay === sweep.fromIsDay
+                        ? arc +
+                          (0.5 - arc) *
+                              clamp01(
+                                  (q - sweep.q0) /
+                                      Math.max(1e-3, 0.5 - sweep.q0),
+                              )
+                        : arc * clamp01(q / Math.max(1e-3, sweep.q1));
+            }
+            const sunPhase = solar.isDay ? arc : arc + 0.5;
+            const moonPhase = solar.isDay ? arc + 0.5 : arc;
+
+            const sp = celestialPos(sunPhase, 18, 12);
             sunMesh.position.copy(sp);
             sunGlowSprite.position.copy(sp);
             sunLight.position.copy(sp);
@@ -1523,7 +1592,7 @@ export default function TerrainScene() {
                 1,
             );
             sunLight.intensity = cfg.sunIntensity * (0.72 + dayFactor * 0.38);
-            const mp = celestialPos(solar.moonPhase, 18, 10);
+            const mp = celestialPos(moonPhase, 18, 10);
             moonMesh.position.copy(mp);
             moonGlowSprite.position.copy(mp);
             moonMesh.visible = !solar.isDay;
@@ -1575,7 +1644,9 @@ export default function TerrainScene() {
 
             // Hold the scene still while the page's theme reveal runs, so the
             // reveal has the main thread; the sky sweep starts after it
-            if (document.documentElement.classList.contains('theme-revealing')) {
+            if (
+                document.documentElement.classList.contains('theme-revealing')
+            ) {
                 const held = performance.now();
                 morningLastTs = held;
                 if (sweep) sweep.start = held;
@@ -1594,7 +1665,10 @@ export default function TerrainScene() {
 
             const morningNow = performance.now();
             if (sweep) {
-                const p = Math.min(1, (morningNow - sweep.start) / SKY_SWEEP_MS);
+                const p = Math.min(
+                    1,
+                    (morningNow - sweep.start) / SKY_SWEEP_MS,
+                );
                 sweepHour = (sweep.from + sweep.span * easeInOut(p)) % 24;
                 if (p >= 1) {
                     sweep = null;
@@ -1602,11 +1676,15 @@ export default function TerrainScene() {
                 }
                 updateCelestial();
             }
-            const morningDt = Math.min(0.1, (morningNow - morningLastTs) / 1000);
+            const morningDt = Math.min(
+                0.1,
+                (morningNow - morningLastTs) / 1000,
+            );
             morningLastTs = morningNow;
             if (!rm) updateMorningLife(morningDt);
             if (morningMix !== morningTarget || sunUp !== sunUpTarget) {
-                morningMix += (morningTarget - morningMix) * Math.min(1, morningDt * 2.5);
+                morningMix +=
+                    (morningTarget - morningMix) * Math.min(1, morningDt * 2.5);
                 if (Math.abs(morningTarget - morningMix) < 0.002)
                     morningMix = morningTarget;
                 sunUp += (sunUpTarget - sunUp) * Math.min(1, morningDt * 4);
@@ -1637,8 +1715,7 @@ export default function TerrainScene() {
                 // Dual-freq Y: primary wave + high-freq flutter — prevents equilibrium
                 // Two incommensurate frequencies (3.5 & 7.3) never cancel together
                 const windY =
-                    (Math.sin(elapsed * 3.5 - row * 1.4 + col * 0.2) *
-                        0.03 +
+                    (Math.sin(elapsed * 3.5 - row * 1.4 + col * 0.2) * 0.03 +
                         Math.sin(elapsed * 7.3 - row * 2.9 + col * 0.4) *
                             0.012) *
                     gustEnv;
@@ -1660,8 +1737,7 @@ export default function TerrainScene() {
                     const dx = b.pos.x - a.pos.x;
                     const dy = b.pos.y - a.pos.y;
                     const dz = b.pos.z - a.pos.z;
-                    const dist =
-                        Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5;
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5;
                     const c = ((dist - s.rest) / dist) * 0.5;
                     if (!a.pinned) {
                         a.pos.x += dx * c;
@@ -1684,9 +1760,7 @@ export default function TerrainScene() {
 
             /* Lightning */
             const stormActive =
-                !rm &&
-                weatherRef.storm &&
-                weatherRef.precip01 > 0.2;
+                !rm && weatherRef.storm && weatherRef.precip01 > 0.2;
             if (stormActive) {
                 flashTimer += delta;
                 if (!flashing && flashTimer >= nextFlash) {

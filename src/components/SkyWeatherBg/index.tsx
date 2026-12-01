@@ -157,14 +157,26 @@ export default function SkyWeatherBg({
         'calc((100% - min(var(--container-max), 100%)) / 2 + 1.5rem)';
     const titleWidgetTop = '5.5rem';
 
-    // Sun arc progress: 0 = sunrise, 1 = sunset
-    const prog = Math.max(0, Math.min(1, (displayNow - rise) / (set - rise)));
     const isDay = displayNow >= rise && displayNow <= set;
     const dayLength = set - rise;
     const nightLength = 24 - dayLength;
+    // The theme picks the sky, but the sun / moon marker sits where the live
+    // clock puts it; the slider and the morning warp keep their own hour
+    const followsClock = manualNow === null && !(morningWarp && !realIsDay);
+    const liveProg = realIsDay
+        ? (now - rise) / dayLength
+        : (now >= set ? now - set : now + 24 - set) / nightLength;
+    // Sun arc progress: 0 = sunrise, 1 = sunset
+    const prog = Math.max(
+        0,
+        Math.min(1, followsClock ? liveProg : (displayNow - rise) / dayLength),
+    );
     const nightSinceSet =
         displayNow >= set ? displayNow - set : displayNow + 24 - set;
-    const moonProg = Math.max(0, Math.min(1, nightSinceSet / nightLength));
+    const moonProg = Math.max(
+        0,
+        Math.min(1, followsClock ? liveProg : nightSinceSet / nightLength),
+    );
 
     // Arc geometry (SVG viewport: 500 × 140)
     const AW = 500,
