@@ -2,7 +2,7 @@
 
 import { PLATFORM_CONTRIBUTIONS } from '@/data/portfolio/contributions';
 import type { Dictionary } from '@/types/dictionary';
-import { useSectionEnergy } from '@/hooks/useSectionEnergy';
+import { useShowMore, ShowMoreButton } from '@/components/ShowMore';
 import styles from './TechnicalContributions.module.css';
 
 interface Props {
@@ -10,14 +10,8 @@ interface Props {
 }
 
 export default function TechnicalContributions({ dict }: Props) {
-    const sectionRef = useSectionEnergy('technical-contributions');
-
     return (
-        <section
-            id="technical-contributions"
-            ref={sectionRef as React.RefObject<HTMLElement>}
-            className={styles.section}
-        >
+        <section id="technical-contributions" className={styles.section}>
             <div className="section-container">
                 <p className={styles.label}>
                     {dict.technicalContributions.label}
@@ -31,27 +25,42 @@ export default function TechnicalContributions({ dict }: Props) {
 
                 <div className={styles.grid}>
                     {PLATFORM_CONTRIBUTIONS.map((group) => (
-                        <article key={group.id} className={styles.groupCard}>
-                            <h3 className={styles.groupTitle}>
-                                {
-                                    dict.technicalContributions.groups[group.id]
-                                        .title
-                                }
-                            </h3>
-                            <ul className={styles.list}>
-                                {dict.technicalContributions.groups[
-                                    group.id
-                                ].items.map((item) => (
-                                    <li key={item} className={styles.item}>
-                                        <span className={styles.dot}>◆</span>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </article>
+                        <GroupCard key={group.id} id={group.id} dict={dict} />
                     ))}
                 </div>
             </div>
         </section>
+    );
+}
+
+function GroupCard({
+    id,
+    dict,
+}: Props & { id: (typeof PLATFORM_CONTRIBUTIONS)[number]['id'] }) {
+    const group = dict.technicalContributions.groups[id];
+    const items = useShowMore(group.items, 3);
+    const listId = `contributions-${id}`;
+
+    return (
+        <article className={styles.groupCard}>
+            <h3 className={styles.groupTitle}>{group.title}</h3>
+            <ul
+                id={listId}
+                key={items.pageKey}
+                className={`${styles.list} ${items.animationClass}`}
+            >
+                {items.visible.map((item) => (
+                    <li key={item} className={styles.item}>
+                        <span className={styles.dot}>◆</span>
+                        <span>{item}</span>
+                    </li>
+                ))}
+            </ul>
+            <ShowMoreButton
+                    list={items}
+                    controls={listId}
+                    dict={dict}
+                />
+        </article>
     );
 }

@@ -54,21 +54,6 @@ export function SocialPill({ href, label, platform }: PillProps) {
   );
 }
 
-/* ─── Variant: text link (used in About prose / Zen) ──────── */
-export function SocialTextLink({ href, label, platform }: { href: string; label: string; platform: Platform }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={styles.textLink}
-    >
-      <span className={styles.iconWrap}>{ICONS[platform](14)}</span>
-      {label}
-    </a>
-  );
-}
-
 /* ─── Variant: CTA button (used in Contact) ───────────────── */
 export function SocialButton({ href, label, platform }: { href: string; label: string; platform: Platform }) {
   return (

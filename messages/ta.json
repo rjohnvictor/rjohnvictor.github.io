@@ -30,8 +30,8 @@
     "hero": {
         "greeting": "வணக்கம், நான்",
         "tagline": "நீண்ட காலம் நிலைக்கும் தயாரிப்புகளை உருவாக்குகிறேன்.",
-        "profileTitle": "Solutions Engineer • Platform Engineer • UI/UX Engineer",
-        "summary": "கருத்திலிருந்து தயாரிப்பு சூழல் வரை எண்டர்பிரைஸ் மென்பொருட்களை உருவாக்குகிறேன். full-stack engineering, cloud-native platforms, developer experience, மற்றும் business தேவைகளுக்கு ஏற்ப விரிவடையும் user interfaces ஆகியவற்றில் நிபுணத்துவம் பெற்றவன்.",
+        "profileTitle": "மென்பொருள் கட்டமைப்பு · கிளவுட் தளங்கள் · AI பொறியியல்",
+        "summary": "அளவிடக்கூடிய கிளவுட்-நேட்டிவ் தளங்கள், AI-இயக்கும் தீர்வுகள் மற்றும் எளிதான டிஜிட்டல் அனுபவங்களை நான் வடிவமைத்து உருவாக்குகிறேன். {years}+ ஆண்டுகால பொறியியல் அனுபவத்துடன், ஃபுல்-ஸ்டாக் மேம்பாடு, பரவலாக்கப்பட்ட அமைப்புகள், கிளவுட் உள்கட்டமைப்பு மற்றும் AI ஒருங்கிணைப்பில் நான் நிபுணத்துவம் பெற்றுள்ளேன். என் பணி நிறுவன கட்டமைப்பு, தள நவீனமயமாக்கல் மற்றும் அறிவார்ந்த தானியக்கம் வரை விரிகிறது—சிக்கலான அமைப்புகளை வடிவமைப்பதிலிருந்து செயலாக்கத்தை வழிநடத்துவது, தொழில்நுட்ப முடிவுகளை மதிப்பாய்வு செய்வது, நம்பகமான, பராமரிக்கக்கூடிய தீர்வுகளை வழங்குவது வரை. தொடர்ந்து கற்றலால் உந்தப்பட்டு, அர்த்தமுள்ள பொறியியல் சவால்களைத் தீர்ப்பதிலும் நீடித்த தாக்கத்தை உருவாக்கும் தொழில்நுட்பத்தை உருவாக்குவதிலும் கவனம் செலுத்துகிறேன்.",
         "viewProjects": "திட்டங்களை பார்க்க",
         "getInTouch": "தொடர்பு கொள்ள",
         "yearsExperience": "அனுபவ ஆண்டுகள்",
@@ -139,11 +139,11 @@
     },
     "experience": {
         "label": "அனுபவம்",
-        "heading": "நான் பணியாற்றிய இடங்கள்.",
+        "heading": "இதுவரையிலான பயணம்.",
         "items": {
             "meltwater": {
                 "role": "Solutions Engineer நிலை 4",
-                "progression": "இன்டர்ன் -> ஜூனியர் இன்ஜினியர் -> ஜூனியர் Solutions Engineer -> Solutions Engineer நிலை 1 -> நிலை 2 -> நிலை 3 -> நிலை 4",
+                "progression": "இன்டர்ன் -> ஜூனியர் இன்ஜினியர் -> ஜூனியர் Solutions Engineer -> Solutions Engineer நிலை 1 -> Solutions Engineer நிலை 2 -> Solutions Engineer நிலை 3 -> நிலை 4",
                 "bullets": [
                     "கட்டமைப்பு வடிவமைப்பு முதல் தயாரிப்பு வெளியீடு மற்றும் உற்பத்தி ஆதரவு வரை நிறுவனத் தர பயன்பாடுகள் மற்றும் தனிப்பயன் தீர்வுகளின் முழுமையான மேம்பாட்டை வழிநடத்துதல்.",
                     "தொழில்நுட்ப சாலைவரைபடங்களை வரையறுத்து, பணிகளை திட்டமிட்டு, பல்வேறு அணிகளுடன் ஒருங்கிணைந்து Agile முறையில் திட்டங்களை வெற்றிகரமாக நிறைவேற்றுதல்.",
@@ -163,6 +163,18 @@
         "label": "சாதனைகள்",
         "heading": "நான் உருவாக்கிய தாக்கம்.",
         "subtitle": "architecture, delivery, platform, leadership ஆகிய துறைகளில் தேர்ந்தெடுக்கப்பட்ட முடிவுகள்.",
+        "stages": {
+            "challenge": "சவால்",
+            "build": "உருவாக்கம்",
+            "scale": "விரிவாக்கம்",
+            "outcome": "விளைவு"
+        },
+        "themes": {
+            "architecture": "கட்டமைப்பு",
+            "delivery": "டெலிவரி",
+            "platform": "தளம்",
+            "leadership": "தலைமை"
+        },
         "items": {
             "deliveryScale": "12+ டாஷ்போர்டு மற்றும் API தீர்வுகளை வெற்றிகரமாக வழங்கி விரிவாக்கினேன்.",
             "dashboardPrograms": "IMDA, HONOR, Hotel Radisson Groups, Samvada மற்றும் FWD போன்ற பல dashboard தீர்வுகளை உருவாக்கினேன்.",
@@ -210,6 +222,11 @@
         }
     },
     "featuredWork": {
+        "chartTitle": "பணிகள் எவ்வாறு இணைகின்றன",
+        "chartHint": "ஒரு திட்டத்தைச் சுட்டி அதன் தொழில்நுட்பங்களைக் காணுங்கள், அல்லது ஒரு தொழில்நுட்பத்தைச் சுட்டி அது எங்கு பயன்பட்டது என்று பாருங்கள்.",
+        "viewProjects": "திட்டங்கள்",
+        "clusterAi": "AI மற்றும் தரவு",
+        "clusterLeadership": "தலைமை மற்றும் டெலிவரி",
         "label": "முக்கிய பணிகள்",
         "heading": "முன்னணி திட்டங்கள்.",
         "subtitle": "தயாரிப்பு மற்றும் பொறியியல் தாக்கம் அதிகமான தேர்ந்தெடுக்கப்பட்ட திட்டங்கள்.",
@@ -233,6 +250,14 @@
                     "Data Visualization",
                     "Performance Optimization",
                     "UX Design"
+                ]
+            },
+            "aiSurveillanceMcp": {
+                "title": "AI-இயக்கும் Surveillance மற்றும் MCP ஒருங்கிணைப்பு",
+                "status": "Now Working",
+                "category": "AI மற்றும் சிஸ்டம் ஆர்க்கிடெக்சர்",
+                "impact": [
+                    "enterprise AI integrations, MCP அடிப்படையிலான tool orchestration, dynamic reporting மற்றும் automated intelligence workflows-இல் பணியாற்றி வருகிறோம்."
                 ]
             },
             "activeDisplay": {
@@ -297,6 +322,13 @@
                     "Integration Design"
                 ]
             },
+            "enterpriseAnalyticsWidgets": {
+                "title": "Enterprise Analytics மற்றும் Custom Widgets",
+                "category": "எண்டர்பிரைஸ் இன்ஜினியரிங்",
+                "impact": [
+                    "ஒரு enterprise dashboard platform-இல் சிறப்பு analytics widgets, network visualizations மற்றும் Excel export வசதிகள் உருவாக்கி ஒருங்கிணைக்கப்பட்டன."
+                ]
+            },
             "platformEngineering": {
                 "title": "பிளாட்ஃபார்ம் பொறியியல்",
                 "category": "டெவலப்பர் அனுபவம்",
@@ -359,54 +391,6 @@
             }
         }
     },
-    "projects": {
-        "label": "திட்டங்கள்",
-        "heading": "தேர்ந்தெடுக்கப்பட்ட பணிகள்.",
-        "subtitle": "architecture, performance மற்றும் engineering quality குறித்து எனது அணுகுமுறையை காட்டும் திட்டங்கள்.",
-        "highlights": "முக்கிய அம்சங்கள்",
-        "items": {
-            "activeDisplay": {
-                "title": "Active Display",
-                "description": "scalable widget architecture மற்றும் dynamic data sources உடன் 60+ வாடிக்கையாளர்களுக்கு சேவை செய்யும் enterprise dashboard platform.",
-                "highlights": [
-                    "Scalable widget architecture",
-                    "Dynamic data integration",
-                    "Enterprise-grade dashboard performance"
-                ],
-                "type": "எண்டர்பிரைஸ் டாஷ்போர்டு"
-            },
-            "skriftPressroom": {
-                "title": "Skrift Pressroom",
-                "description": "500+ நிறுவனங்கள் பயன்படுத்தும் பெரிய அளவிலான newsroom platform.",
-                "highlights": [
-                    "enterprise newsroom workflows-க்காக உருவாக்கப்பட்டது",
-                    "500+ நிறுவனங்கள் பயன்படுத்துகிறது",
-                    "high-availability content platform"
-                ],
-                "type": "எண்டர்பிரைஸ் பிளாட்ஃபாரம்"
-            },
-            "realTimeContentIntelligencePlatform": {
-                "title": "Real-Time Content Intelligence Platform",
-                "description": "Australia-வின் leading publishers இலிருந்து வரும் live news-ஐ near real time-இல் aggregate செய்யும் configurable enterprise homepage.",
-                "highlights": [
-                    "Resilient ingestion pipeline",
-                    "Web crawling + document enrichment + AI fallback extraction",
-                    "SSE-based live content streaming"
-                ],
-                "type": "Real-Time Media Intelligence"
-            },
-            "developerPlatform": {
-                "title": "Developer Platform",
-                "description": "Drone CI இலிருந்து GitHub Actions-க்கு reusable workflows மற்றும் GitOps deployment architecture உடன் migration.",
-                "highlights": [
-                    "reusable CI workflow templates",
-                    "GitOps deployment model",
-                    "release consistency மேம்பாடு"
-                ],
-                "type": "பிளாட்ஃபார்ம் பொறியியல்"
-            }
-        }
-    },
     "manifesto": {
         "label": "கொள்கை",
         "heading": "திடப்பற்று. பயணம். பார்வை.",
@@ -448,18 +432,6 @@
             }
         }
     },
-    "techStack": {
-        "label": "டெக் ஸ்டாக்",
-        "heading": "வேலையின் கருவிகள்.",
-        "categoryLabels": {
-            "frontend": "முன்தளம்",
-            "backend": "பின்தளம்",
-            "cloudDevops": "கிளவுட் & DevOps",
-            "databases": "தரவுத்தளங்கள்",
-            "stateApis": "State & APIs",
-            "interests": "ஆர்வங்கள்"
-        }
-    },
     "contact": {
         "label": "தொடர்பு",
         "heading": "நாம் சேர்ந்து வேலை செய்வோம்.",
@@ -470,5 +442,31 @@
     },
     "footer": {
         "builtWith": "Next.js · TypeScript · Tailwind CSS · Three.js கொண்டு உருவாக்கப்பட்டது"
+    },
+    "common": {
+        "showMore": "மேலும் காண்க",
+        "showLess": "குறைவாகக் காண்க",
+        "previous": "முந்தையது",
+        "next": "அடுத்தது",
+        "pause": "ஸ்லைடுஷோவை நிறுத்து",
+        "play": "ஸ்லைடுஷோவை இயக்கு"
+    },
+    "journey": {
+        "title": "பள்ளியிலிருந்து Solutions Engineer L4 வரை",
+        "viewClock": "கடிகாரம்",
+        "viewRing": "வளையம்",
+        "today": "இன்று",
+        "atCompany": "{company} இல்",
+        "hint": "பயணத்தைத் தொடர வளையத்தில் ← → விசைகளை அல்லது அம்புப் பொத்தான்களைப் பயன்படுத்துங்கள்.",
+        "prev": "முந்தைய மைல்கல்",
+        "next": "அடுத்த மைல்கல்",
+        "traceLink": "இது எவ்வாறு இணைகிறது என்று பாருங்கள்",
+        "present": "தற்போது",
+        "phases": {
+            "school": "பள்ளி",
+            "university": "பல்கலைக்கழகம்",
+            "earlyCareer": "தொழில் தொடக்கம்",
+            "solutions": "Solutions Engineering"
+        }
     }
 }

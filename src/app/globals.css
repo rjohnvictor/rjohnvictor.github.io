@@ -1,8 +1,13 @@
 @import 'tailwindcss';
 
-/* ─── Professional Mode (default) ──────────────────────────── */
-:root,
-[data-theme='professional'] {
+/* Tailwind's dark: variant follows the logo toggle, not the OS setting */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ─── Theme ───────────────────────────────────────────────── */
+/* The RJV logo toggle sets <html data-theme="light|dark"> before first paint
+   (see components/rjv-theme). Evening (dark) is the base palette; morning
+   overrides it below. */
+:root {
     --bg: #080c10;
     --bg-card: #0d1117;
     --bg-subtle: #161b22;
@@ -15,6 +20,75 @@
     --accent-glow: rgba(88, 166, 255, 0.15);
     --green: #3fb950;
     --purple: #bc8cff;
+    --on-accent: #08090a;
+
+    /* Channels for translucent colours: rgba(var(--ink-rgb), 0.12) */
+    --ink-rgb: 230, 237, 243; /* text-coloured strokes and tints */
+    --accent-rgb: 88, 166, 255;
+    --surface-rgb: 13, 17, 23; /* translucent panels */
+    --scrim-rgb: 3, 7, 14; /* washes over imagery and sky */
+    --shadow-rgb: 0, 0, 0;
+    --area-interests: #8f9cab;
+
+    /* Glass surfaces: translucent panels over the terrain scene */
+    --glass-bg: linear-gradient(
+        145deg,
+        rgba(22, 27, 34, 0.94) 0%,
+        rgba(13, 17, 23, 0.88) 100%
+    );
+    --glass-band: rgba(13, 17, 23, 0.92);
+    /* Content sections: dark enough that the terrain's glowing path
+       does not read as a line through the text */
+    --glass-section: rgba(8, 12, 16, 0.92);
+    --glass-border: rgba(230, 237, 243, 0.09);
+    --glass-border-hover: rgba(88, 166, 255, 0.45);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 8px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* Morning: dawn — the 3D sky's indigo-to-ember sunrise carried into the
+   page: indigo ground, plum-dark panels, warm cream text and a sunrise
+   amber accent. */
+html[data-theme='light'] {
+    --bg: #0f0d1e;
+    --bg-card: #1b1722;
+    --bg-subtle: #241e2c;
+    --border: #352b3a;
+    --text-primary: #f6ece2;
+    --text-secondary: #dcccbf;
+    --text-muted: #ab9a90;
+    --accent: #f58a3c;
+    --accent-dim: #d96a1e;
+    --accent-glow: rgba(245, 138, 60, 0.15);
+    --green: #5cc98a;
+    --purple: #c9a3ff;
+    --on-accent: #1a0d05;
+
+    --ink-rgb: 246, 236, 226;
+    --accent-rgb: 245, 138, 60;
+    --surface-rgb: 27, 23, 34;
+    --scrim-rgb: 14, 10, 22;
+    --shadow-rgb: 0, 0, 0;
+    --area-interests: #ab9a90;
+
+    --glass-bg: linear-gradient(
+        145deg,
+        rgba(38, 30, 44, 0.94) 0%,
+        rgba(24, 19, 32, 0.88) 100%
+    );
+    --glass-band: rgba(24, 19, 32, 0.92);
+    --glass-section: rgba(15, 13, 30, 0.9);
+    --glass-border: rgba(246, 236, 226, 0.09);
+    --glass-border-hover: rgba(245, 138, 60, 0.45);
+    --glass-shadow:
+        inset 0 1px 0 rgba(255, 220, 190, 0.06),
+        0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+:root {
+    --rjv-logo-size: 40px;
+    --rjv-focus: var(--accent);
     --font-body:
         var(--font-roboto), -apple-system, BlinkMacSystemFont, 'Segoe UI',
         sans-serif;
@@ -26,56 +100,31 @@
     --container-max: 1300px;
     --hero-align: flex-start;
     --hero-text-align: left;
+
+    /* Skill-area hues (stack map, project chips). Three validated
+       categorical slots plus a neutral grey; names always accompany them. */
+    --area-frontend: #3987e5;
+    --area-backend: #d95926;
+    --area-cloudDevops: #199e70;
+
+    --glass-filter: blur(14px) saturate(140%);
 }
 
-/* ─── Power Mode (DBZ Sun — purple ki, gold sun energy) ─────── */
-[data-theme='power'] {
-    --bg: #060010;
-    --bg-card: #0c001c;
-    --bg-subtle: #14002e;
-    --border: #260045;
-    --text-primary: #f2eeff;
-    --text-secondary: #a898c8;
-    --text-muted: #58487a;
-    --accent: #bf5fff;
-    --accent-dim: #8b00d4;
-    --accent-glow: rgba(191, 95, 255, 0.2);
-    --green: #fbbf24;
-    --purple: #e879f9;
-    --font-body: var(--font-exo2), -apple-system, sans-serif;
-    --font-display: var(--font-exo2), -apple-system, sans-serif;
-    --font-mono: var(--font-geist-mono), 'Fira Code', monospace;
-    --line-height-body: 1.6;
-    --body-font-size: 1rem;
-    --section-padding: 9rem 0;
-    --container-max: 1300px;
-    --hero-align: center;
-    --hero-text-align: center;
+/* No backdrop blur, or the reader asked for less transparency: solid panels */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --glass-bg: var(--bg-card);
+        --glass-band: var(--bg-card);
+        --glass-section: var(--bg);
+    }
 }
-
-/* ─── Zen Mode (Leaf — light forest green) ──────────────────── */
-[data-theme='zen'] {
-    --bg: #0f150d;
-    --bg-card: #161e13;
-    --bg-subtle: #1e281a;
-    --border: #2e3d28;
-    --text-primary: #e6f0e2;
-    --text-secondary: #9ab090;
-    --text-muted: #5a7050;
-    --accent: #86efac;
-    --accent-dim: #4ade80;
-    --accent-glow: rgba(134, 239, 172, 0.15);
-    --green: #86efac;
-    --purple: #a8c4a0;
-    --font-body: var(--font-lora), Georgia, serif;
-    --font-display: var(--font-lora), Georgia, serif;
-    --font-mono: var(--font-geist-mono), 'Fira Code', monospace;
-    --line-height-body: 1.85;
-    --body-font-size: 1.0625rem;
-    --section-padding: 6rem 0;
-    --container-max: 680px;
-    --hero-align: flex-start;
-    --hero-text-align: left;
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass-bg: var(--bg-card);
+        --glass-band: var(--bg-card);
+        --glass-section: var(--bg);
+        --glass-filter: none;
+    }
 }
 
 :root {
@@ -90,6 +139,13 @@
 }
 html {
     scroll-behavior: smooth;
+}
+
+/* Content sections sit on a dark band over the terrain. Hero and Philosophy
+   stay open: they are built around the sky. :where() keeps this at zero
+   specificity, so a section's own background still wins. */
+:where(main > section:not(#hero, #philosophy)) {
+    background-color: var(--glass-section);
 }
 
 /* Ensure page content always renders above the Three.js terrain canvas (z:0) */
@@ -155,10 +211,6 @@ svg {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-muted);
 }
-[data-theme='power']::-webkit-scrollbar-thumb {
-    background: var(--accent-dim);
-    box-shadow: 0 0 6px var(--accent);
-}
 
 /* ─── Layout containers ─────────────────────────────────────── */
 .section-container {
@@ -167,92 +219,8 @@ svg {
     padding: 0 1.5rem;
 }
 
-/* ─── Power Mode: ambient glow (sun corona at top, ki at corner) */
-[data-theme='power'] body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-        radial-gradient(
-            ellipse 100% 35% at 50% -5%,
-            rgba(251, 191, 36, 0.07) 0%,
-            rgba(191, 95, 255, 0.03) 50%,
-            transparent 70%
-        ),
-        radial-gradient(
-            ellipse 50% 45% at 85% 95%,
-            rgba(191, 95, 255, 0.05) 0%,
-            transparent 60%
-        );
-    pointer-events: none;
-    z-index: 0;
-}
-
-/* Power mode: energy cards */
-[data-theme='power'] .ki-card {
-    position: relative;
-    box-shadow:
-        0 0 0 1px var(--border),
-        0 0 16px rgba(191, 95, 255, 0.04);
-}
-[data-theme='power'] .ki-card:hover {
-    box-shadow:
-        0 0 0 1px var(--accent-dim),
-        0 0 24px rgba(191, 95, 255, 0.15),
-        0 0 48px rgba(191, 95, 255, 0.07);
-}
-
-/* Power mode: section energy divider */
-[data-theme='power'] section {
-    border-top: 1px solid transparent;
-    background-image: none;
-}
-[data-theme='power'] section::before {
-    content: '';
-    display: block;
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--accent-dim) 30%,
-        var(--accent) 50%,
-        var(--accent-dim) 70%,
-        transparent 100%
-    );
-    opacity: 0.3;
-    margin-bottom: 0;
-}
-
-/* Power mode: navbar glow */
-[data-theme='power'] .navbar-scrolled {
-    background: rgba(6, 0, 16, 0.92) !important;
-    border-bottom: 1px solid var(--accent-dim) !important;
-    box-shadow: 0 1px 20px rgba(191, 95, 255, 0.12) !important;
-}
-
-/* Power mode: hero center */
-[data-theme='power'] .hero-content {
-    margin: 0 auto;
-    text-align: center;
-    align-items: center;
-}
-[data-theme='power'] .hero-ctas {
-    justify-content: center;
-}
-[data-theme='power'] .hero-stats {
-    justify-content: center;
-}
-
-/* Power mode: typography */
-[data-theme='power'] h1 {
-    letter-spacing: -0.02em;
-}
-[data-theme='power'] h2 {
-    font-size: clamp(2rem, 5vw, 3.25rem) !important;
-}
-
-/* ─── Professional: noise texture ──────────────────────────── */
-[data-theme='professional'] body::before {
+/* ─── Noise texture ─────────────────────────────────────────── */
+body::before {
     content: '';
     position: fixed;
     inset: 0;
@@ -260,25 +228,6 @@ svg {
     pointer-events: none;
     z-index: 0;
     opacity: 0.4;
-}
-
-/* ─── Zen: typography ───────────────────────────────────────── */
-[data-theme='zen'] p {
-    max-width: 62ch;
-}
-[data-theme='zen'] h1,
-[data-theme='zen'] h2,
-[data-theme='zen'] h3 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-}
-/* Zen: remove alternating section backgrounds */
-[data-theme='zen'] section {
-    background: transparent !important;
-}
-[data-theme='zen'] section {
-    border-top: 1px solid var(--border) !important;
 }
 
 .gradient-text {
@@ -367,12 +316,6 @@ svg {
     .projects-pro-grid {
         grid-template-columns: 1fr !important;
     }
-
-    /* Power featured card → stack columns */
-    .featured-power-card {
-        grid-template-columns: 1fr !important;
-        gap: 2rem !important;
-    }
 }
 
 @media (max-width: 640px) {
@@ -419,16 +362,5 @@ svg {
     .hero-stats {
         gap: 1.5rem !important;
         flex-wrap: wrap;
-    }
-
-    /* About prose social links — wrap */
-    .about-social-links {
-        flex-wrap: wrap !important;
-        gap: 1rem !important;
-    }
-
-    /* Power h2 override — prevent too-small text */
-    [data-theme='power'] h2 {
-        font-size: clamp(1.5rem, 5vw, 3.25rem) !important;
     }
 }

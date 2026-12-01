@@ -2,7 +2,6 @@
 
 import { PERSONAL } from '@/data/portfolio/personal';
 import type { Dictionary } from '@/types/dictionary';
-import { useSectionEnergy } from '@/hooks/useSectionEnergy';
 import { SocialButton } from '@/components/SocialLink';
 import styles from './Contact.module.css';
 
@@ -12,14 +11,9 @@ interface Props {
 
 export default function Contact({ dict }: Props) {
     const d = dict.contact;
-    const sectionRef = useSectionEnergy('contact');
 
     return (
-        <section
-            id="contact"
-            ref={sectionRef as React.RefObject<HTMLElement>}
-            className={styles.section}
-        >
+        <section id="contact" className={styles.section}>
             <div className="section-container">
                 <div className={styles.inner}>
                     <p className={styles.sectionLabel}>{d.label}</p>

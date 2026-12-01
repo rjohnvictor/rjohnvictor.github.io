@@ -1,0 +1,700 @@
+/* Phase hues, in travel order. Validated as neighbours, including the
+   join where the ring closes: aqua, blue, magenta, gold. */
+.figure {
+    --phase-school: #199e70;
+    --phase-university: #3987e5;
+    --phase-earlyCareer: #d55181;
+    --phase-solutions: #c98500;
+    --on-phase: #0b0f19; /* icon ink on a phase disc */
+
+    margin: 0 0 2.5rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+
+.figure[data-phase='school'],
+.figure [data-phase='school'] { --phase: var(--phase-school); }
+.figure[data-phase='university'],
+.figure [data-phase='university'] { --phase: var(--phase-university); }
+.figure[data-phase='earlyCareer'],
+.figure [data-phase='earlyCareer'] { --phase: var(--phase-earlyCareer); }
+.figure[data-phase='solutions'],
+.figure [data-phase='solutions'] { --phase: var(--phase-solutions); }
+
+.title {
+    color: var(--text-secondary);
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Ring on the left, the context of where you are on the right. */
+.body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr);
+    gap: 2rem;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.ringColumn {
+    min-width: 0;
+}
+
+/* ─── Stage: the ring with the centre text over it ─────────── */
+.stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+    touch-action: manipulation;
+    border-radius: 50%;
+}
+
+.stage:focus-visible {
+    outline: 2px dashed var(--phase);
+    outline-offset: 6px;
+}
+
+.ring {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* ─── Header: title and the Ring / Clock toggle ──────────── */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.views {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+}
+
+.viewButton {
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+}
+
+.viewButton[aria-pressed='true'] {
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--text-primary);
+}
+
+.viewButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ─── The ring ────────────────────────────────────────────── */
+.track,
+.guide {
+    fill: none;
+    stroke: rgba(var(--ink-rgb), 0.14);
+    stroke-width: 1.5;
+}
+
+.guide {
+    stroke: rgba(var(--ink-rgb), 0.28);
+}
+
+.spoke {
+    stroke: rgba(var(--ink-rgb), 0.1);
+    stroke-width: 1;
+}
+
+.spoke[data-on='true'] {
+    stroke: var(--phase);
+    stroke-width: 2;
+}
+
+.echo {
+    fill: var(--bg-card);
+    stroke: var(--phase);
+    stroke-width: 2;
+    opacity: 0.3;
+    transition: opacity 0.2s ease;
+}
+
+.echo[data-passed='true'] {
+    opacity: 1;
+}
+
+/* Ahead of you the ring is a faint outline; behind you it is filled. */
+.arcBase,
+.arc {
+    fill: none;
+    stroke: var(--phase);
+    stroke-width: 22;
+    stroke-linecap: butt;
+}
+
+.arcBase {
+    opacity: 0.16;
+}
+
+.arrow {
+    fill: var(--phase);
+    opacity: 0.25;
+    transition: opacity 0.2s ease;
+}
+
+.arrow[data-passed='true'] {
+    opacity: 1;
+}
+
+.halo {
+    fill: var(--phase);
+    opacity: 0.25;
+}
+
+.traveller {
+    fill: var(--text-primary);
+    stroke: var(--phase);
+    stroke-width: 4;
+}
+
+.node {
+    opacity: 0.35;
+    transition: opacity 0.2s ease;
+}
+
+.node[data-passed='true'] {
+    opacity: 1;
+}
+
+.dot {
+    fill: var(--phase);
+    stroke: var(--bg-card);
+    stroke-width: 3;
+}
+
+.node[data-on='true'] .dot {
+    r: 12;
+}
+
+.badge {
+    fill: var(--phase);
+    stroke: var(--bg-card);
+    stroke-width: 3;
+}
+
+.node[data-on='true'] .badge {
+    stroke: var(--text-primary);
+}
+
+.icon {
+    fill: var(--on-phase);
+    font-family: var(--font-material-symbols);
+    font-feature-settings: 'liga';
+    font-size: 24px;
+    pointer-events: none;
+}
+
+/* The ring's centre: where you are */
+.center {
+    position: absolute;
+    inset: 33%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.25rem;
+    pointer-events: none;
+}
+
+.name {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.period {
+    margin: 0.2rem 0 0;
+    color: var(--text-muted);
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+}
+
+/* ─── The clock ───────────────────────────────────────────── */
+.face {
+    fill: rgba(var(--surface-rgb), 0.6);
+    stroke: rgba(var(--ink-rgb), 0.12);
+    stroke-width: 2;
+}
+
+/* The year dial: a tick a year, long and labelled every five */
+.yearTick {
+    stroke: rgba(var(--ink-rgb), 0.25);
+    stroke-width: 2;
+}
+
+.yearTickMajor {
+    stroke: rgba(var(--ink-rgb), 0.55);
+    stroke-width: 3;
+}
+
+.yearLabel {
+    fill: var(--text-muted);
+    font-family: var(--font-geist-mono);
+    font-size: 17px;
+}
+
+/* How long each milestone lasted: dim ahead of the hand, lit behind it */
+.band {
+    fill: none;
+    stroke: var(--phase);
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0.22;
+    transition: opacity 0.25s ease;
+}
+
+.band[data-passed='true'] {
+    opacity: 0.85;
+}
+
+.band[data-on='true'] {
+    opacity: 1;
+    stroke-width: 16;
+}
+
+.mark {
+    fill: var(--phase);
+    stroke: var(--bg-card);
+    stroke-width: 3;
+    opacity: 0.4;
+    transition: opacity 0.25s ease;
+}
+
+.mark[data-passed='true'] {
+    opacity: 1;
+}
+
+/* Today: a soft pulse at the end of the dial */
+.mark[data-today='true'] {
+    animation: today 2.4s ease-in-out infinite;
+}
+
+@keyframes today {
+    0%,
+    100% {
+        stroke: var(--bg-card);
+        stroke-width: 3;
+    }
+    50% {
+        stroke: var(--phase);
+        stroke-width: 10;
+        stroke-opacity: 0.35;
+    }
+}
+
+.readoutSmall {
+    fill: var(--text-muted);
+    font-family: var(--font-geist-mono);
+    font-size: 18px;
+}
+
+.readoutYear {
+    fill: var(--text-primary);
+    font-family: var(--font-geist-mono);
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* Hands turn about the dial's centre. Each move ticks with a small
+   overshoot, as a clock's hand does. */
+.hand {
+    transform-origin: 400px 400px;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hand[data-hidden='true'] {
+    opacity: 0;
+}
+
+.hand {
+    transition:
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.4s ease;
+}
+
+.journeyHand {
+    stroke: var(--phase);
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.hub {
+    fill: var(--phase);
+    stroke: var(--bg-card);
+    stroke-width: 4;
+}
+
+.readout {
+    fill: var(--text-secondary);
+    font-family: var(--font-geist-mono);
+    font-size: 26px;
+    letter-spacing: 0.06em;
+}
+
+.phase {
+    margin: 0;
+    color: var(--phase);
+    font-family: var(--font-geist-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* ─── Controls: ◀ step bar ▶ ──────────────────────────────── */
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 560px;
+    margin: 1rem auto 0;
+}
+
+.navButton {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+}
+
+.navButton:hover:not(:disabled) {
+    border-color: var(--phase);
+}
+
+.navButton:focus-visible {
+    outline: 2px solid var(--phase);
+    outline-offset: 2px;
+}
+
+.navButton:disabled {
+    opacity: 0.3;
+}
+
+.steps {
+    flex: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+}
+
+.stepButton {
+    width: 100%;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--phase);
+    opacity: 0.2;
+    transition: opacity 0.2s ease;
+}
+
+.stepButton[data-passed='true'] {
+    opacity: 0.6;
+}
+
+.stepButton[aria-current='step'],
+.stepButton:hover {
+    opacity: 1;
+}
+
+.stepButton:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+}
+
+.hint {
+    min-height: 1.3em;
+    margin: 0.75rem 0 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ─── Phase legend: pointing at a phase picks out its milestones ─ */
+.legend {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+}
+
+.legendItem:hover,
+.legendItem:focus-visible {
+    border-color: var(--phase);
+    outline: none;
+}
+
+.swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--phase);
+}
+
+:is(.ring, .steps) [data-phase] {
+    transition: opacity 0.2s ease;
+}
+
+.figure[data-focus-phase='school'] :is(.ring, .steps) [data-phase]:not([data-phase='school']),
+.figure[data-focus-phase='university'] :is(.ring, .steps) [data-phase]:not([data-phase='university']),
+.figure[data-focus-phase='earlyCareer'] :is(.ring, .steps) [data-phase]:not([data-phase='earlyCareer']),
+.figure[data-focus-phase='solutions'] :is(.ring, .steps) [data-phase]:not([data-phase='solutions']) {
+    opacity: 0.12;
+}
+
+/* ─── Context panel ───────────────────────────────────────── */
+.panel {
+    align-self: center;
+    padding: 1.5rem;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    border-left: 3px solid var(--phase);
+    background: rgba(var(--surface-rgb), 0.5);
+    animation: panelIn 0.25s ease;
+}
+
+@keyframes panelIn {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.panelName {
+    margin: 0.4rem 0 0.3rem;
+    color: var(--text-primary);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.panelDetail {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.grade {
+    margin: 0.9rem 0 0;
+    color: var(--text-primary);
+    font-family: var(--font-geist-mono);
+    font-size: 0.8125rem;
+}
+
+.notes {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.note {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.nowHeading {
+    margin: 1.25rem 0 0.6rem;
+    color: var(--phase);
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.work {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.workItem {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.workItem::marker {
+    color: var(--phase);
+}
+
+/* ─── Flagship project page (at the present) ──────────────── */
+.project {
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.projectMeta {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--font-geist-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.projectTitle {
+    margin: 0.35rem 0 0.7rem;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.chips {
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+.chip::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chip-area);
+}
+
+.chip[data-area='frontend'] { --chip-area: var(--area-frontend); }
+.chip[data-area='backend'] { --chip-area: var(--area-backend); }
+.chip[data-area='cloudDevops'] { --chip-area: var(--area-cloudDevops); }
+.chip[data-area='interests'] { --chip-area: var(--area-interests); }
+
+.trace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
+.trace:hover {
+    text-decoration: underline;
+}
+
+.trace:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (max-width: 980px) {
+    .body {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .center {
+        inset: 30%;
+    }
+
+    .figure {
+        padding: 1rem;
+    }}
+
+@media (prefers-reduced-motion: reduce) {
+    .hand {
+        transition: none;
+    }
+
+    .mark[data-today='true'] {
+        animation: none;
+    }
+
+    .echo,
+    .arrow,
+    .node {
+        transition: none;
+    }
+
+    .stepButton {
+        transition: none;
+    }
+
+    .panel {
+        animation: none;
+    }
+}

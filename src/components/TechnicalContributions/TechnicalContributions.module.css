@@ -1,7 +1,7 @@
 .section {
     padding: 8rem 0;
     border-top: 1px solid var(--border);
-    background: var(--bg-card);
+    background: var(--glass-band);
 }
 
 .label {
@@ -35,9 +35,12 @@
 }
 
 .groupCard {
-    border: 1px solid var(--border);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
     border-radius: 12px;
-    background: var(--bg);
     padding: 1rem;
 }
 

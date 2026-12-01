@@ -5,9 +5,6 @@ import { createPortal } from 'react-dom';
 import { PERSONAL } from '@/data/portfolio/personal';
 import { QUICK_FACT_KEYS } from '@/data/portfolio/quickFacts';
 import type { Dictionary } from '@/types/dictionary';
-import { useDesignSystem } from '@/design-system';
-import { useSectionEnergy } from '@/hooks/useSectionEnergy';
-import { SocialTextLink } from '@/components/SocialLink';
 import styles from './About.module.css';
 
 interface Props {
@@ -70,12 +67,6 @@ function useGithubContributionHp(fallbackHp: number): number {
     }, [githubUser, year]);
 
     return hp;
-}
-
-export default function About({ dict }: Props) {
-    const ds = useDesignSystem();
-    if (ds.layout.about === 'prose') return <AboutProse dict={dict} />;
-    return <AboutColumns dict={dict} />;
 }
 
 function ProfileCard({ dict }: { dict: Dictionary }) {
@@ -335,20 +326,14 @@ function ProfileCard({ dict }: { dict: Dictionary }) {
     );
 }
 
-/* ─── Professional + Power layout ────────────────────────── */
-function AboutColumns({ dict }: Props) {
+export default function About({ dict }: Props) {
     const d = dict.about;
-    const sectionRef = useSectionEnergy('about');
     const githubUser = extractGithubUser(PERSONAL.github);
 
     const facts = QUICK_FACT_KEYS.map((key) => d.quickFactItems[key]);
 
     return (
-        <section
-            id="about"
-            ref={sectionRef as React.RefObject<HTMLElement>}
-            className={styles.section}
-        >
+        <section id="about" className={styles.section}>
             <div className="section-container">
                 <div className={styles.twoColumnGrid}>
                     {/* ── Left: prose ── */}
@@ -374,8 +359,6 @@ function AboutColumns({ dict }: Props) {
 
                     {/* ── Right: quick facts card ── */}
                     <div className={styles.card}>
-                        <div className={styles.topAccent} />
-
                         <div className={styles.profileWrap}>
                             <ProfileCard dict={dict} />
                         </div>
@@ -417,58 +400,6 @@ function AboutColumns({ dict }: Props) {
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
-    );
-}
-
-/* ─── Zen layout ──────────────────────────────────────────── */
-function AboutProse({ dict }: Props) {
-    const d = dict.about;
-    const sectionRef = useSectionEnergy('about');
-
-    return (
-        <section
-            id="about"
-            ref={sectionRef as React.RefObject<HTMLElement>}
-            className={styles.sectionProse}
-        >
-            <div className="section-container">
-                <div className={styles.profileWrapProse}>
-                    <ProfileCard dict={dict} />
-                </div>
-
-                <p className={styles.sectionLabelProse}>{d.label}</p>
-                <h2 className={styles.headingProse}>{d.heading}</h2>
-
-                <div className={styles.bodyTextProse}>
-                    <p>
-                        {interp(d.p1, {
-                            name: PERSONAL.name,
-                            location: PERSONAL.location,
-                            years: String(PERSONAL.yearsExperience),
-                        })}
-                    </p>
-                    <p>{d.p2}</p>
-                    <p>{d.p3}</p>
-                </div>
-
-                <blockquote className={styles.blockquote}>
-                    &ldquo;{dict.hero.tagline}&rdquo;
-                </blockquote>
-
-                <div className={styles.socialLinksProse}>
-                    <SocialTextLink
-                        href={PERSONAL.github}
-                        label={d.github}
-                        platform="github"
-                    />
-                    <SocialTextLink
-                        href={PERSONAL.linkedin}
-                        label={d.linkedin}
-                        platform="linkedin"
-                    />
                 </div>
             </div>
         </section>

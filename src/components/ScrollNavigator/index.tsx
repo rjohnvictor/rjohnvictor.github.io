@@ -6,11 +6,9 @@ import styles from './ScrollNavigator.module.css';
 const SECTION_FLOW = [
     'hero',
     'about',
-    'skills',
     'experience',
-    'achievements',
-    'education',
     'featured-work',
+    'achievements',
     'technical-contributions',
     'philosophy',
     'contact',
@@ -21,10 +19,8 @@ type SectionFlowId = (typeof SECTION_FLOW)[number];
 const SECTION_LABELS: Record<SectionFlowId, string> = {
     'hero': 'Hero',
     'about': 'About',
-    'skills': 'Skills',
     'experience': 'Experience',
     'achievements': 'Achievements',
-    'education': 'Education',
     'featured-work': 'Featured Work',
     'technical-contributions': 'Contributions',
     'philosophy': 'Philosophy',

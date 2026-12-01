@@ -1,11 +1,11 @@
-import { HERO } from './hero';
+import { YEARS_EXPERIENCE } from './career';
 
 export const PERSONAL = {
-    name: HERO.name,
+    name: 'R John Victor',
     profileImage: 'https://avatars.githubusercontent.com/rjohnvictor?v=5',
     location: 'India',
     locationMapQuery: 'India',
-    yearsExperience: 8,
+    yearsExperience: YEARS_EXPERIENCE,
     openTo: {
         enabled: false,
         roleKeys: [

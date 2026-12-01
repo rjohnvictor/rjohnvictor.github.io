@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import ProfessionalCursor from '../ProfessionalCursor';
-import KiCursor from '../KiCursor';
-import ZenCursor from '../ZenCursor';
 
 export default function CursorManager() {
     const [isTouchInput, setIsTouchInput] = useState(() => {
@@ -72,11 +70,5 @@ export default function CursorManager() {
 
     if (!hasFinePointer || isTouchInput) return null;
 
-    return (
-        <>
-            <ProfessionalCursor />
-            <KiCursor />
-            <ZenCursor />
-        </>
-    );
+    return <ProfessionalCursor />;
 }

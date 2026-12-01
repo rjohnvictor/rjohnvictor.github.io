@@ -96,17 +96,14 @@
     margin-top: 0.5rem;
 }
 
-/* power: stronger border + text-shadow */
-:global([data-theme='power']) .tagline {
-    border-left-color: var(--accent);
-    text-shadow: 0 0 12px rgba(191, 95, 255, 0.4);
-}
-
 /* ─── Quick-facts card ───────────────────────────────────── */
 
 .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
     border-radius: 12px; /* professional default */
     padding: 2rem;
     position: relative;
@@ -114,44 +111,6 @@
     flex-direction: column;
     gap: 0.85rem;
     overflow: hidden;
-}
-
-:global([data-theme='power']) .card {
-    border-radius: 6px;
-    padding: 2rem;
-}
-
-:global([data-theme='zen']) .card {
-    border-radius: 8px;
-    padding: 1.75rem;
-}
-
-/* ki-card glow effect in power mode */
-:global([data-theme='power']) .card {
-    box-shadow:
-        0 0 0 1px rgba(0, 212, 255, 0.08),
-        0 4px 32px rgba(0, 0, 0, 0.4);
-}
-
-/* ─── Top accent line (power only) ──────────────────────── */
-.topAccent {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        var(--accent-dim),
-        transparent
-    );
-    opacity: 0.6;
-}
-
-:global([data-theme='power']) .topAccent {
-    display: block;
 }
 
 .profileWrap {
@@ -164,34 +123,34 @@
     --card-height: 248px;
     --pc-face-bg: linear-gradient(
         150deg,
-        #102030 0%,
-        #1c3248 44%,
-        #0b1520 100%
+        #3a3f47 0%,
+        #6b727c 44%,
+        #2a2e35 100%
     );
-    --pc-face-inset-top: rgba(207, 229, 255, 0.3);
-    --pc-face-inset-bottom: rgba(6, 21, 36, 0.84);
+    --pc-face-inset-top: rgba(240, 244, 250, 0.45);
+    --pc-face-inset-bottom: rgba(14, 16, 20, 0.8);
     --pc-theme-ring: 0 0 0 rgba(0, 0, 0, 0);
-    --pc-name: #e8f2ff;
-    --pc-hp: #8ec9ff;
-    --pc-frame-border: rgba(99, 162, 224, 0.52);
-    --pc-frame-bg: #091422;
-    --pc-overlay-1: rgba(88, 166, 255, 0.14);
-    --pc-overlay-2: rgba(56, 139, 253, 0.18);
-    --pc-overlay-3: rgba(11, 38, 68, 0.16);
-    --pc-inner-border: rgba(99, 162, 224, 0.42);
-    --pc-heading: #d7eaff;
-    --pc-row-border: rgba(99, 162, 224, 0.24);
-    --pc-label: #a7d3ff;
-    --pc-value: #e7f2ff;
-    --pc-hint: #c3ddff;
-    --pc-pill-border: rgba(99, 162, 224, 0.52);
-    --pc-pill-text: #d8ebff;
-    --pc-pill-bg: rgba(12, 35, 61, 0.74);
-    --pc-pill-hover-bg: rgba(20, 51, 86, 0.86);
-    --pc-view-border: rgba(99, 162, 224, 0.62);
-    --pc-view-text: #d9edff;
-    --pc-view-bg: rgba(11, 26, 45, 0.88);
-    --pc-view-hover-bg: rgba(18, 43, 70, 0.9);
+    --pc-name: #f4f6f9;
+    --pc-hp: #dfe5ec;
+    --pc-frame-border: rgba(214, 221, 230, 0.7);
+    --pc-frame-bg: #1d2026;
+    --pc-overlay-1: rgba(230, 236, 244, 0.14);
+    --pc-overlay-2: rgba(190, 198, 210, 0.16);
+    --pc-overlay-3: rgba(20, 22, 26, 0.18);
+    --pc-inner-border: rgba(214, 221, 230, 0.5);
+    --pc-heading: #eef1f5;
+    --pc-row-border: rgba(214, 221, 230, 0.26);
+    --pc-label: #c3cad4;
+    --pc-value: #f4f6f9;
+    --pc-hint: #d3d9e1;
+    --pc-pill-border: rgba(214, 221, 230, 0.6);
+    --pc-pill-text: #eef1f5;
+    --pc-pill-bg: rgba(40, 44, 51, 0.78);
+    --pc-pill-hover-bg: rgba(64, 70, 80, 0.88);
+    --pc-view-border: rgba(214, 221, 230, 0.68);
+    --pc-view-text: #f1f4f8;
+    --pc-view-bg: rgba(30, 33, 39, 0.9);
+    --pc-view-hover-bg: rgba(56, 61, 70, 0.92);
     position: relative;
     width: 182px;
     height: var(--card-height);
@@ -199,70 +158,37 @@
     touch-action: manipulation;
 }
 
-:global([data-theme='power']) .profileCard {
+/* Morning: a gold card (night is silver, above) */
+:global(html[data-theme='light']) .profileCard {
     --pc-face-bg: linear-gradient(
         150deg,
-        #19002e 0%,
-        #30005f 44%,
-        #0d0018 100%
+        #fff4cc 0%,
+        #f0cf72 44%,
+        #c9962e 100%
     );
-    --pc-face-inset-top: rgba(245, 226, 255, 0.22);
-    --pc-face-inset-bottom: rgba(18, 0, 34, 0.84);
-    --pc-theme-ring: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, #fbbf24);
-    --pc-name: #f8ecff;
-    --pc-hp: #ffd166;
-    --pc-frame-border: rgba(191, 95, 255, 0.52);
-    --pc-frame-bg: #120022;
-    --pc-overlay-1: rgba(191, 95, 255, 0.16);
-    --pc-overlay-2: rgba(139, 0, 212, 0.2);
-    --pc-overlay-3: rgba(251, 191, 36, 0.14);
-    --pc-inner-border: rgba(191, 95, 255, 0.42);
-    --pc-heading: #f3dcff;
-    --pc-row-border: rgba(191, 95, 255, 0.24);
-    --pc-label: #d79cff;
-    --pc-value: #f8edff;
-    --pc-hint: #e7c5ff;
-    --pc-pill-border: rgba(191, 95, 255, 0.52);
-    --pc-pill-text: #f7e9ff;
-    --pc-pill-bg: rgba(34, 0, 64, 0.76);
-    --pc-pill-hover-bg: rgba(52, 0, 97, 0.86);
-    --pc-view-border: rgba(191, 95, 255, 0.64);
-    --pc-view-text: #f6e8ff;
-    --pc-view-bg: rgba(25, 0, 46, 0.9);
-    --pc-view-hover-bg: rgba(45, 0, 82, 0.92);
-}
-
-:global([data-theme='zen']) .profileCard {
-    --pc-face-bg: linear-gradient(
-        148deg,
-        #132117 0%,
-        #203726 46%,
-        #0d170f 100%
-    );
-    --pc-face-inset-top: rgba(223, 247, 221, 0.22);
-    --pc-face-inset-bottom: rgba(9, 22, 12, 0.82);
-    --pc-theme-ring: 0 0 0 rgba(0, 0, 0, 0);
-    --pc-name: #e7f4e1;
-    --pc-hp: #a5e7b8;
-    --pc-frame-border: rgba(118, 176, 112, 0.5);
-    --pc-frame-bg: #0e1911;
-    --pc-overlay-1: rgba(134, 239, 172, 0.12);
-    --pc-overlay-2: rgba(74, 222, 128, 0.16);
-    --pc-overlay-3: rgba(35, 73, 39, 0.14);
-    --pc-inner-border: rgba(118, 176, 112, 0.4);
-    --pc-heading: #d6edd0;
-    --pc-row-border: rgba(118, 176, 112, 0.2);
-    --pc-label: #9dd495;
-    --pc-value: #e5f3e1;
-    --pc-hint: #bcdcb5;
-    --pc-pill-border: rgba(118, 176, 112, 0.52);
-    --pc-pill-text: #d7edd2;
-    --pc-pill-bg: rgba(19, 39, 22, 0.74);
-    --pc-pill-hover-bg: rgba(30, 58, 35, 0.84);
-    --pc-view-border: rgba(118, 176, 112, 0.62);
-    --pc-view-text: #d8eed3;
-    --pc-view-bg: rgba(14, 30, 17, 0.88);
-    --pc-view-hover-bg: rgba(24, 49, 29, 0.9);
+    --pc-face-inset-top: rgba(255, 250, 225, 0.9);
+    --pc-face-inset-bottom: rgba(120, 80, 10, 0.4);
+    --pc-name: #3a2706;
+    --pc-hp: #7a4f00;
+    --pc-frame-border: rgba(168, 118, 18, 0.7);
+    --pc-frame-bg: #fff6dc;
+    --pc-overlay-1: rgba(255, 236, 170, 0.2);
+    --pc-overlay-2: rgba(214, 160, 40, 0.14);
+    --pc-overlay-3: rgba(255, 255, 255, 0.18);
+    --pc-inner-border: rgba(168, 118, 18, 0.5);
+    --pc-heading: #3a2706;
+    --pc-row-border: rgba(168, 118, 18, 0.26);
+    --pc-label: #6b4500;
+    --pc-value: #2e1f05;
+    --pc-hint: #5a3d0a;
+    --pc-pill-border: rgba(168, 118, 18, 0.6);
+    --pc-pill-text: #4a3105;
+    --pc-pill-bg: rgba(255, 244, 205, 0.85);
+    --pc-pill-hover-bg: rgba(240, 207, 114, 0.6);
+    --pc-view-border: rgba(168, 118, 18, 0.7);
+    --pc-view-text: #4a3105;
+    --pc-view-bg: rgba(255, 246, 220, 0.92);
+    --pc-view-hover-bg: rgba(240, 207, 114, 0.7);
 }
 
 .profileViewFull {
@@ -744,10 +670,6 @@
     }
 }
 
-.profileWrapProse {
-    margin: 0 0 1.35rem;
-}
-
 /* ─── Quick-facts label ──────────────────────────────────── */
 
 .quickFactsLabel {
@@ -778,16 +700,7 @@
 .factValue {
     font-size: 0.9375rem;
     font-weight: 500;
-    color: var(--text-primary); /* professional + zen default */
-}
-
-:global([data-theme='power']) .factValue {
-    color: var(--accent);
-    text-shadow: 0 0 12px rgba(191, 95, 255, 0.4);
-}
-
-:global([data-theme='zen']) .factValue {
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 /* ─── Social pills row ───────────────────────────────────── */
@@ -831,68 +744,10 @@
     object-fit: cover;
     border-radius: 6px;
     border: 1px solid var(--bg-subtle);
-    background: #0d1117;
-}
-
-/* ─── Prose (Zen) layout ─────────────────────────────────── */
-
-.sectionProse {
-    padding: 6rem 0;
-    border-top: 1px solid var(--border);
-}
-
-.sectionLabelProse {
-    color: var(--accent);
-    font-family: var(--font-geist-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 2rem;
-    opacity: 0.7;
-}
-
-.headingProse {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    margin-bottom: 3rem;
-    line-height: 1.2;
-    color: var(--text-primary);
-    font-family: var(--font-display);
-}
-
-.bodyTextProse {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    color: var(--text-secondary);
-    font-size: 1.0625rem;
-    line-height: 1.9;
-    max-width: 62ch;
-}
-
-.blockquote {
-    margin: 3rem 0 0;
-    padding: 1.5rem 2rem;
-    border-left: 2px solid var(--accent-dim);
-    color: var(--text-secondary);
-    font-style: italic;
-    font-size: 1.0625rem;
-    line-height: 1.75;
-    max-width: 52ch;
-}
-
-.socialLinksProse {
-    margin-top: 3rem;
-    display: flex;
-    gap: 2rem;
+    background: var(--bg-card);
 }
 
 @media (max-width: 768px) {
-    .profileWrapProse {
-        margin: 0 0 1rem;
-    }
-
     .profileCard {
         --card-height: 232px;
         width: 172px;

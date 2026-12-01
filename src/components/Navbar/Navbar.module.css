@@ -15,12 +15,20 @@
 }
 
 .header[data-scrolled='true'] {
-    background: rgba(8, 12, 16, 0.92);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
 }
 
 /* ── Inner container ─────────────────────────────────────────────────── */
+/* Logo toggle beside the name, which stays the link home */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
 .inner {
     display: flex;
     align-items: center;
@@ -153,7 +161,7 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 16px 40px rgba(var(--shadow-rgb), 0.35);
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -350,7 +358,7 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 16px 40px rgba(var(--shadow-rgb), 0.35);
     display: flex;
     flex-direction: column;
     gap: 0.25rem;

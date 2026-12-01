@@ -1,4 +1,30 @@
 export interface Dictionary {
+    journey: {
+        title: string;
+        viewClock: string;
+        viewRing: string;
+        today: string;
+        atCompany: string;
+        hint: string;
+        traceLink: string;
+        prev: string;
+        next: string;
+        present: string;
+        phases: {
+            school: string;
+            university: string;
+            earlyCareer: string;
+            solutions: string;
+        };
+    };
+    common: {
+        showMore: string;
+        showLess: string;
+        previous: string;
+        next: string;
+        pause: string;
+        play: string;
+    };
     nav: {
         about: string;
         skills: string;
@@ -95,6 +121,18 @@ export interface Dictionary {
         label: string;
         heading: string;
         subtitle: string;
+        stages: {
+            challenge: string;
+            build: string;
+            scale: string;
+            outcome: string;
+        };
+        themes: {
+            architecture: string;
+            delivery: string;
+            platform: string;
+            leadership: string;
+        };
         items: Record<string, string>;
     };
     education: {
@@ -110,6 +148,11 @@ export interface Dictionary {
         >;
     };
     featuredWork: {
+        chartTitle: string;
+        chartHint: string;
+        viewProjects: string;
+        clusterAi: string;
+        clusterLeadership: string;
         label: string;
         heading: string;
         subtitle: string;
@@ -139,21 +182,6 @@ export interface Dictionary {
             }
         >;
     };
-    projects: {
-        label: string;
-        heading: string;
-        subtitle: string;
-        highlights: string;
-        items: Record<
-            string,
-            {
-                title: string;
-                description: string;
-                highlights: string[];
-                type: string;
-            }
-        >;
-    };
     manifesto: {
         label: string;
         heading: string;
@@ -175,11 +203,6 @@ export interface Dictionary {
                 description: string;
             }
         >;
-    };
-    techStack: {
-        label: string;
-        heading: string;
-        categoryLabels: Record<string, string>;
     };
     contact: {
         label: string;

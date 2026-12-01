@@ -30,8 +30,8 @@
     "hero": {
         "greeting": "नमस्ते, मैं हूं",
         "tagline": "ऐसी चीजें बनाता हूं जो लंबे समय तक टिकें।",
-        "profileTitle": "सोल्यूशंस इंजीनियर • प्लेटफॉर्म इंजीनियर • UI/UX इंजीनियर",
-        "summary": "मैं कॉन्सेप्ट से प्रोडक्शन तक एंटरप्राइज़ सॉफ्टवेयर बनाता हूं। मेरी विशेषज्ञता फुल-स्टैक इंजीनियरिंग, क्लाउड-नेटिव प्लेटफॉर्म्स, डेवलपर एक्सपीरियंस और सहज यूज़र इंटरफेस में है जो बिजनेस जरूरतों के साथ स्केल हो।",
+        "profileTitle": "सॉफ़्टवेयर आर्किटेक्चर · क्लाउड प्लेटफ़ॉर्म · AI इंजीनियरिंग",
+        "summary": "मैं स्केलेबल क्लाउड-नेटिव प्लेटफ़ॉर्म, AI-संचालित समाधान और सहज डिजिटल अनुभव डिज़ाइन और विकसित करता हूँ। {years}+ वर्षों के इंजीनियरिंग अनुभव के साथ, मेरी विशेषज्ञता फ़ुल-स्टैक डेवलपमेंट, डिस्ट्रीब्यूटेड सिस्टम्स, क्लाउड इन्फ्रास्ट्रक्चर और AI इंटीग्रेशन में है। मेरा काम एंटरप्राइज़ आर्किटेक्चर, प्लेटफ़ॉर्म आधुनिकीकरण और इंटेलिजेंट ऑटोमेशन तक फैला है—जटिल सिस्टम डिज़ाइन करने से लेकर कार्यान्वयन का मार्गदर्शन करने, तकनीकी निर्णयों की समीक्षा करने और भरोसेमंद, रखरखाव-योग्य समाधान देने तक। निरंतर सीखने से प्रेरित होकर, मैं सार्थक इंजीनियरिंग चुनौतियों को हल करने और स्थायी प्रभाव डालने वाली तकनीक बनाने पर ध्यान देता हूँ।",
         "viewProjects": "प्रोजेक्ट्स देखें",
         "getInTouch": "संपर्क करें",
         "yearsExperience": "वर्षों का अनुभव",
@@ -139,11 +139,11 @@
     },
     "experience": {
         "label": "अनुभव",
-        "heading": "मैंने कहां काम किया है।",
+        "heading": "अब तक का सफ़र।",
         "items": {
             "meltwater": {
                 "role": "सोल्यूशंस इंजीनियर लेवल 4",
-                "progression": "इंटर्न -> जूनियर इंजीनियर -> जूनियर सोल्यूशंस इंजीनियर -> सोल्यूशंस इंजीनियर लेवल 1 -> लेवल 2 -> लेवल 3 -> लेवल 4",
+                "progression": "इंटर्न -> जूनियर इंजीनियर -> जूनियर सोल्यूशंस इंजीनियर -> सोल्यूशंस इंजीनियर लेवल 1 -> सोल्यूशंस इंजीनियर लेवल 2 -> सोल्यूशंस इंजीनियर लेवल 3 -> लेवल 4",
                 "bullets": [
                     "आर्किटेक्चर, विकास, परिनियोजन और प्रोडक्शन सपोर्ट सहित एंटरप्राइज़ एप्लिकेशन एवं कस्टम समाधानों की एंड-टू-एंड डिलीवरी का नेतृत्व करना।",
                     "तकनीकी रोडमैप तैयार करके, कार्यों की योजना बनाकर और क्रॉस-फंक्शनल टीमों का समन्वय करते हुए Agile परियोजनाओं को सफलतापूर्वक संचालित करना।",
@@ -163,6 +163,18 @@
         "label": "उपलब्धियां",
         "heading": "प्रभावशाली परिणाम।",
         "subtitle": "आर्किटेक्चर, डिलिवरी, प्लेटफॉर्म और लीडरशिप में चुने हुए परिणाम।",
+        "stages": {
+            "challenge": "चुनौती",
+            "build": "निर्माण",
+            "scale": "विस्तार",
+            "outcome": "परिणाम"
+        },
+        "themes": {
+            "architecture": "आर्किटेक्चर",
+            "delivery": "डिलीवरी",
+            "platform": "प्लेटफ़ॉर्म",
+            "leadership": "नेतृत्व"
+        },
         "items": {
             "deliveryScale": "12+ डैशबोर्ड और API समाधान सफलतापूर्वक डिलीवर और स्केल किए।",
             "dashboardPrograms": "IMDA, HONOR, Hotel Radisson Groups, Samvada और FWD जैसे कई डैशबोर्ड समाधान बनाए।",
@@ -210,6 +222,11 @@
         }
     },
     "featuredWork": {
+        "chartTitle": "काम कैसे जुड़ता है",
+        "chartHint": "किसी प्रोजेक्ट पर पॉइंट करें और उसका स्टैक देखें, या किसी तकनीक पर पॉइंट करें और देखें कि वह कहाँ इस्तेमाल हुई।",
+        "viewProjects": "प्रोजेक्ट्स",
+        "clusterAi": "AI और डेटा",
+        "clusterLeadership": "नेतृत्व और डिलीवरी",
         "label": "मुख्य कार्य",
         "heading": "फ्लैगशिप प्रोजेक्ट्स।",
         "subtitle": "उच्च उत्पाद और इंजीनियरिंग प्रभाव वाले चुने हुए प्रोजेक्ट्स।",
@@ -233,6 +250,14 @@
                     "डेटा विज़ुअलाइज़ेशन",
                     "परफॉर्मेंस ऑप्टिमाइज़ेशन",
                     "UX डिज़ाइन"
+                ]
+            },
+            "aiSurveillanceMcp": {
+                "title": "AI-संचालित Surveillance और MCP इंटीग्रेशन",
+                "status": "Now Working",
+                "category": "AI और सिस्टम आर्किटेक्चर",
+                "impact": [
+                    "enterprise AI integrations, MCP-आधारित tool orchestration, dynamic reporting और automated intelligence workflows पर काम कर रहे हैं।"
                 ]
             },
             "activeDisplay": {
@@ -297,6 +322,13 @@
                     "इंटीग्रेशन डिज़ाइन"
                 ]
             },
+            "enterpriseAnalyticsWidgets": {
+                "title": "Enterprise Analytics और Custom Widgets",
+                "category": "एंटरप्राइज़ इंजीनियरिंग",
+                "impact": [
+                    "एक enterprise dashboard platform में विशेष analytics widgets, network visualizations और Excel export क्षमताएँ विकसित और इंटीग्रेट कीं।"
+                ]
+            },
             "platformEngineering": {
                 "title": "प्लेटफॉर्म इंजीनियरिंग",
                 "category": "डेवलपर एक्सपीरियंस",
@@ -359,54 +391,6 @@
             }
         }
     },
-    "projects": {
-        "label": "प्रोजेक्ट्स",
-        "heading": "चुना हुआ कार्य।",
-        "subtitle": "ऐसे प्रोजेक्ट्स जो आर्किटेक्चर, प्रदर्शन और इंजीनियरिंग गुणवत्ता के प्रति मेरे दृष्टिकोण को दिखाते हैं।",
-        "highlights": "मुख्य बिंदु",
-        "items": {
-            "activeDisplay": {
-                "title": "Active Display",
-                "description": "स्केलेबल widget architecture और dynamic data sources के साथ 60+ ग्राहकों को सेवा देने वाला enterprise dashboard platform।",
-                "highlights": [
-                    "स्केलेबल widget architecture",
-                    "dynamic data integration",
-                    "enterprise-grade dashboard performance"
-                ],
-                "type": "एंटरप्राइज़ डैशबोर्ड"
-            },
-            "skriftPressroom": {
-                "title": "Skrift Pressroom",
-                "description": "500+ संगठनों द्वारा उपयोग किया जाने वाला बड़े पैमाने का newsroom platform।",
-                "highlights": [
-                    "enterprise newsroom workflows के लिए निर्मित",
-                    "500+ संगठनों द्वारा उपयोग",
-                    "high-availability content platform"
-                ],
-                "type": "एंटरप्राइज़ प्लेटफॉर्म"
-            },
-            "realTimeContentIntelligencePlatform": {
-                "title": "Real-Time Content Intelligence Platform",
-                "description": "एक configurable enterprise homepage जो Australia के leading publishers से live news को near real time में aggregate करता है।",
-                "highlights": [
-                    "Resilient ingestion pipeline",
-                    "Web crawling + document enrichment + AI fallback extraction",
-                    "SSE-based live content streaming"
-                ],
-                "type": "Real-Time Media Intelligence"
-            },
-            "developerPlatform": {
-                "title": "Developer Platform",
-                "description": "Drone CI से GitHub Actions में reusable workflows और GitOps deployment architecture के साथ माइग्रेशन।",
-                "highlights": [
-                    "reusable CI workflow templates",
-                    "GitOps deployment model",
-                    "release consistency में सुधार"
-                ],
-                "type": "प्लेटफॉर्म इंजीनियरिंग"
-            }
-        }
-    },
     "manifesto": {
         "label": "मैनिफेस्टो",
         "heading": "धैर्य। यात्रा। दृष्टि।",
@@ -448,18 +432,6 @@
             }
         }
     },
-    "techStack": {
-        "label": "टेक स्टैक",
-        "heading": "काम के उपकरण।",
-        "categoryLabels": {
-            "frontend": "फ्रंटएंड",
-            "backend": "बैकएंड",
-            "cloudDevops": "क्लाउड और DevOps",
-            "databases": "डेटाबेस",
-            "stateApis": "स्टेट और APIs",
-            "interests": "रुचियां"
-        }
-    },
     "contact": {
         "label": "संपर्क",
         "heading": "आइए साथ काम करें।",
@@ -470,5 +442,31 @@
     },
     "footer": {
         "builtWith": "Next.js · TypeScript · Tailwind CSS · Three.js के साथ निर्मित"
+    },
+    "common": {
+        "showMore": "और देखें",
+        "showLess": "कम देखें",
+        "previous": "पिछला",
+        "next": "अगला",
+        "pause": "स्लाइडशो रोकें",
+        "play": "स्लाइडशो चलाएँ"
+    },
+    "journey": {
+        "title": "स्कूल से सोल्यूशंस इंजीनियर L4 तक",
+        "viewClock": "घड़ी",
+        "viewRing": "रिंग",
+        "today": "आज",
+        "atCompany": "{company} में",
+        "hint": "सफ़र तय करने के लिए रिंग पर ← → कुंजियाँ या तीर वाले बटन इस्तेमाल करें।",
+        "prev": "पिछला पड़ाव",
+        "next": "अगला पड़ाव",
+        "traceLink": "देखें यह कैसे जुड़ता है",
+        "present": "वर्तमान",
+        "phases": {
+            "school": "स्कूल",
+            "university": "विश्वविद्यालय",
+            "earlyCareer": "करियर की शुरुआत",
+            "solutions": "सोल्यूशंस इंजीनियरिंग"
+        }
     }
 }

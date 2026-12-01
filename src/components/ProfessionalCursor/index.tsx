@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useTheme } from "@/context/ThemeContext";
 import styles from "./ProfessionalCursor.module.css";
 
 export default function ProfessionalCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const { theme } = useTheme();
 
   useEffect(() => {
-    if (theme !== "professional") return;
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
     let mouseX = 0, mouseY = 0;
@@ -44,9 +41,9 @@ export default function ProfessionalCursor() {
         ringRef.current.style.height = isHover ? "44px" : "30px";
         ringRef.current.style.borderColor = isHover
           ? "var(--accent)"
-          : "rgba(88,166,255,0.55)";
+          : "rgba(var(--accent-rgb),0.55)";
         ringRef.current.style.background = isHover
-          ? "rgba(88,166,255,0.08)"
+          ? "rgba(var(--accent-rgb),0.08)"
           : "transparent";
       }
     };
@@ -56,9 +53,7 @@ export default function ProfessionalCursor() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
     };
-  }, [theme]);
-
-  if (theme !== "professional") return null;
+  }, []);
 
   return (
     <>

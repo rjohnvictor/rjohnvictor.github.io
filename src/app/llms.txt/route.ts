@@ -1,8 +1,16 @@
-# R John Victor Portfolio
+import { CAREER_START, yearsSince } from '@/data/portfolio/career';
+
+// Rendered on every request, so the years of experience are always current.
+export const dynamic = 'force-dynamic';
+
+export function GET() {
+    // Computed per request: YEARS_EXPERIENCE is fixed when its module loads
+    const years = yearsSince(CAREER_START);
+    const body = `# R John Victor Portfolio
 
 > Solutions Engineer portfolio focused on full-stack, platform, cloud, and real-time systems engineering.
 
-R John Victor is a Solutions Engineer with 8+ years of experience building enterprise software, cloud-native platforms, and scalable full-stack applications.
+R John Victor is a Solutions Engineer with ${years}+ years of experience building enterprise software, cloud-native platforms, and scalable full-stack applications.
 
 ## Primary Pages
 
@@ -14,11 +22,9 @@ R John Victor is a Solutions Engineer with 8+ years of experience building enter
 ## Navigation Anchors (EN)
 
 - [About](https://www.rjohnvictor.com/en#about): Background and quick facts
-- [Skills](https://www.rjohnvictor.com/en#skills): Core technologies and domains
-- [Experience](https://www.rjohnvictor.com/en#experience): Career progression and scope
-- [Achievements](https://www.rjohnvictor.com/en#achievements): Outcome-focused highlights
-- [Education](https://www.rjohnvictor.com/en#education): Academic background
-- [Featured Work](https://www.rjohnvictor.com/en#featured-work): Flagship project portfolio
+- [Experience](https://www.rjohnvictor.com/en#experience): Career journey from school to Solutions Engineer, education included
+- [Featured Work](https://www.rjohnvictor.com/en#featured-work): Flagship projects and the technology stack by project and by work span
+- [Achievements](https://www.rjohnvictor.com/en#achievements): Impact delivered, from challenge to outcome
 - [Technical Contributions](https://www.rjohnvictor.com/en#technical-contributions): Engineering/platform contributions
 - [Philosophy](https://www.rjohnvictor.com/en#philosophy): Principles and approach
 - [Contact](https://www.rjohnvictor.com/en#contact): Contact and profile links
@@ -39,3 +45,8 @@ R John Victor is a Solutions Engineer with 8+ years of experience building enter
 
 - [Apple Icon](https://www.rjohnvictor.com/apple-icon.png): Touch icon asset
 - [Site Icon](https://www.rjohnvictor.com/icon.png): PNG icon asset
+`;
+    return new Response(body, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+}

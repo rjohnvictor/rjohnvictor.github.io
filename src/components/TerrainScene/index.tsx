@@ -11,17 +11,15 @@
  *   5. Path line     — glowing river-valley trail
  *   6. Flag          — pole + animated cloth flag at summit
  *   7. Clouds        — canvas sprites, scroll-boosted drift
- *   8. Rain drops    — LineSegments (Power mode)
- *   9. Autumn leaves — Sprites (Zen mode)
+ *   8. Rain drops    — LineSegments, driven by live weather
  */
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { useTheme, type AppTheme } from '@/context/ThemeContext';
 
-/* ─── Theme config ────────────────────────────────────────── */
+/* ─── Scene config ────────────────────────────────────────── */
 
-interface ThemeConfig {
+interface SceneConfig {
     neonPeak: number;
     neonMid: number;
     baseLow: number;
@@ -31,8 +29,6 @@ interface ThemeConfig {
     cloudColor: [number, number, number];
     cloudOpacity: number;
     lightning: boolean;
-    skyTintColor: [number, number, number];
-    skyTintStrength: number;
     ambientColor: number;
     ambientIntensity: number;
     sunColor: number;
@@ -42,67 +38,23 @@ interface ThemeConfig {
     fogFar: number;
 }
 
-const THEMES: Record<AppTheme, ThemeConfig> = {
-    professional: {
-        neonPeak: 0x00d4ff,
-        neonMid: 0x114488,
-        baseLow: 0x010810,
-        gridColor: 0x003366,
-        pathColor: 0x00aaff,
-        flagColor: 0x00d4ff,
-        cloudColor: [0.7, 0.85, 1.0],
-        cloudOpacity: 0.22,
-        lightning: false,
-        skyTintColor: [0.06, 0.18, 0.5],
-        skyTintStrength: 0.0,
-        ambientColor: 0x224466,
-        ambientIntensity: 0.55,
-        sunColor: 0xfff0cc,
-        sunIntensity: 1.2,
-        fogColor: 0x010810,
-        fogNear: 32,
-        fogFar: 85,
-    },
-    power: {
-        neonPeak: 0xbf5fff,
-        neonMid: 0x550088,
-        baseLow: 0x060010,
-        gridColor: 0x440066,
-        pathColor: 0xff44cc,
-        flagColor: 0xbf5fff,
-        cloudColor: [0.3, 0.18, 0.5],
-        cloudOpacity: 0.55,
-        lightning: true,
-        skyTintColor: [0.25, 0.05, 0.45],
-        skyTintStrength: 0.55,
-        ambientColor: 0x18082a,
-        ambientIntensity: 0.25,
-        sunColor: 0x9966ff,
-        sunIntensity: 0.8,
-        fogColor: 0x060010,
-        fogNear: 18,
-        fogFar: 55,
-    },
-    zen: {
-        neonPeak: 0x86efac,
-        neonMid: 0x2a5a30,
-        baseLow: 0x080c06,
-        gridColor: 0x1a3010,
-        pathColor: 0x55dd88,
-        flagColor: 0x86efac,
-        cloudColor: [0.88, 0.8, 0.7],
-        cloudOpacity: 0.22,
-        lightning: false,
-        skyTintColor: [0.22, 0.35, 0.12],
-        skyTintStrength: 0.2,
-        ambientColor: 0x304828,
-        ambientIntensity: 0.5,
-        sunColor: 0xf5c060,
-        sunIntensity: 0.9,
-        fogColor: 0x080c06,
-        fogNear: 26,
-        fogFar: 70,
-    },
+const SCENE: SceneConfig = {
+    neonPeak: 0x00d4ff,
+    neonMid: 0x114488,
+    baseLow: 0x010810,
+    gridColor: 0x003366,
+    pathColor: 0x00aaff,
+    flagColor: 0x00d4ff,
+    cloudColor: [0.7, 0.85, 1.0],
+    cloudOpacity: 0.22,
+    lightning: false,
+    ambientColor: 0x224466,
+    ambientIntensity: 0.55,
+    sunColor: 0xfff0cc,
+    sunIntensity: 1.2,
+    fogColor: 0x010810,
+    fogNear: 32,
+    fogFar: 85,
 };
 
 /* ─── Sky shaders ─────────────────────────────────────────── */
@@ -119,8 +71,7 @@ const SKY_FRAG = /* glsl */ `
   uniform float uSunHeight;  // -1..1 sin of solar arc — used for stars
   uniform float uSunPhase;   // 0=sunrise  0.25=noon  0.5=sunset  0.75=midnight
   uniform float uTime;
-  uniform vec3  uThemeTint;
-  uniform float uThemeTintStr;
+  uniform float uMorning;    // 0=evening theme → 1=morning theme (eased)
   varying vec3  vDir;
 
   float hash(vec3 p) {
@@ -174,15 +125,21 @@ const SKY_FRAG = /* glsl */ `
       horizon = mix(twil_h, night_h, deepNight);
     }
 
+    // Morning theme: early dawn — indigo overhead, ember at the horizon
+    float morning = uMorning;
+    vec3 m_z = vec3(0.055, 0.051, 0.208); // #0e0d35
+    vec3 m_h = vec3(0.416, 0.227, 0.118); // #6a3a1e
+    zenith  = mix(zenith,  m_z, morning);
+    horizon = mix(horizon, m_h, morning);
+
     // Vertical gradient
     vec3 sky;
     if (h >= 0.0) {
       sky = mix(horizon, zenith, pow(h, 0.38));
     } else {
-      sky = mix(horizon, night_z * 0.4, clamp(-h * 2.0, 0.0, 1.0));
+      vec3 below = mix(night_z * 0.4, horizon * 0.85, morning);
+      sky = mix(horizon, below, clamp(-h * 2.0, 0.0, 1.0));
     }
-
-    sky = mix(sky, uThemeTint, uThemeTintStr * (1.0 - isDay * 0.7));
 
     // Stars — smooth independent twinkle, 2-3 at a time
     if (h > 0.05 && uSunHeight < 0.15) {
@@ -248,6 +205,7 @@ const TERRAIN_FRAG = /* glsl */ `
   uniform vec3  uGridCol;
   uniform float uSunPhase;   // 0=sunrise  0.25=noon  0.5=sunset  0.75=midnight
   uniform float uDayFactor;  // 0=night → 1=peak day
+  uniform float uMorning;    // 0=evening theme → 1=morning theme (eased)
   varying float vHeight;
   varying vec2  vUv2;
   varying float vRiverProx;
@@ -289,6 +247,19 @@ const TERRAIN_FRAG = /* glsl */ `
 
     // Slight dim at midday: bright sky stays dominant, text above stays readable
     col *= 1.0 - uDayFactor * 0.18;
+
+    // Morning theme: land at dawn — plum-umber lowlands, first light
+    // catching the peaks amber, water holding the indigo sky
+    float m = uMorning;
+    if (m > 0.0) {
+      vec3 mLow  = vec3(0.09, 0.06, 0.11);
+      vec3 mMid  = vec3(0.34, 0.19, 0.12);
+      vec3 mPeak = vec3(1.00, 0.60, 0.28);
+      vec3 mCol  = mix(mLow, mix(mMid, mPeak, t), t * 0.85 + 0.15);
+      mCol = mix(mCol, vec3(0.14, 0.13, 0.30), vRiverProx * 0.6);
+      mCol += mPeak * peak * 0.22;
+      col = mix(col, mCol, m);
+    }
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -360,36 +331,6 @@ function makeCloudTexture(): THREE.Texture {
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, S, S);
     }
-    const tex = new THREE.CanvasTexture(cv);
-    tex.needsUpdate = true;
-    return tex;
-}
-
-function makeLeafTexture(color: number): THREE.Texture {
-    const S = 128;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    const ctx = cv.getContext('2d')!;
-    const c = new THREE.Color(color);
-    const r = Math.round(c.r * 255),
-        g = Math.round(c.g * 255),
-        b = Math.round(c.b * 255);
-    const rd = Math.round(r * 0.62),
-        gd = Math.round(g * 0.62),
-        bd = Math.round(b * 0.62);
-    ctx.save();
-    ctx.translate(S / 2, S / 2);
-    ctx.beginPath();
-    ctx.ellipse(0, -5, S * 0.27, S * 0.15, Math.PI / 5, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${r},${g},${b},0.88)`;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(0, -S * 0.18);
-    ctx.lineTo(0, S * 0.14);
-    ctx.strokeStyle = `rgba(${rd},${gd},${bd},0.65)`;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
     const tex = new THREE.CanvasTexture(cv);
     tex.needsUpdate = true;
     return tex;
@@ -520,6 +461,23 @@ function getSolarClock(
     return { rise, set, hour, isDay, sunPhase, moonPhase, sunHeight };
 }
 
+/*
+ * Morning theme: the sky is always early dawn. Evening is untouched and
+ * follows the live clock.
+ */
+const THEME_MORNING_AFTER_SUNRISE_H = 0.75;
+// Morning flag, pole and trail share one sunrise yellow
+const MORNING_TRAIL_YELLOW = 0xffc61a;
+
+function getThemedSolarClock(date: Date = new Date()): SolarClock {
+    const live = getSolarClock(date);
+    const theme = document.documentElement.getAttribute('data-theme');
+    // Morning is always early dawn, whatever the hour
+    if (theme === 'light')
+        return getSolarClock(date, live.rise + THEME_MORNING_AFTER_SUNRISE_H);
+    return live;
+}
+
 function celestialPos(
     phase: number,
     radius: number,
@@ -536,16 +494,10 @@ function celestialPos(
 /* ─── Component ───────────────────────────────────────────── */
 
 export default function TerrainScene() {
-    const { theme } = useTheme();
     const containerRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const themeRef = useRef(theme);
     const morningWarpRef = useRef(false);
     const morningWarpHourRef = useRef<number | null>(null);
-
-    useEffect(() => {
-        themeRef.current = theme;
-    }, [theme]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -629,16 +581,15 @@ export default function TerrainScene() {
         camera.position.set(5.0, 9.5, 23);
         camera.lookAt(0, 7.0, -2);
 
-        let cfg = THEMES[theme];
+        const cfg = SCENE;
 
         /* ── Sky sphere ────────────────────────────────────── */
         const skyMat = new THREE.ShaderMaterial({
             uniforms: {
-                uSunHeight: { value: getSolarClock().sunHeight },
-                uSunPhase: { value: getSolarClock().sunPhase },
+                uSunHeight: { value: getThemedSolarClock().sunHeight },
+                uSunPhase: { value: getThemedSolarClock().sunPhase },
                 uTime: { value: 0 },
-                uThemeTint: { value: new THREE.Vector3(...cfg.skyTintColor) },
-                uThemeTintStr: { value: cfg.skyTintStrength },
+                uMorning: { value: 0 },
             },
             vertexShader: SKY_VERT,
             fragmentShader: SKY_FRAG,
@@ -702,11 +653,30 @@ export default function TerrainScene() {
         scene.add(sunGlowSprite);
 
         /* ── Moon mesh ────────────────────────────────────── */
-        const moonGeo = new THREE.SphereGeometry(0.55, 16, 16);
-        const moonMesh = new THREE.Mesh(
-            moonGeo,
-            new THREE.MeshBasicMaterial({ color: 0xd8e8ff }),
+        // Crescent moon (as in the RJV logo): a disc with an offset disc cut
+        // out, on a sprite so it always faces the camera
+        const moonCv = document.createElement('canvas');
+        moonCv.width = moonCv.height = 256;
+        {
+            const cx = moonCv.getContext('2d')!;
+            cx.fillStyle = '#d8e8ff';
+            cx.beginPath();
+            cx.arc(128, 128, 112, 0, Math.PI * 2);
+            cx.fill();
+            cx.globalCompositeOperation = 'destination-out';
+            cx.beginPath();
+            cx.arc(128 + 58, 128 - 34, 100, 0, Math.PI * 2);
+            cx.fill();
+        }
+        const moonTex = new THREE.CanvasTexture(moonCv);
+        const moonMesh = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+                map: moonTex,
+                transparent: true,
+                depthWrite: false,
+            }),
         );
+        moonMesh.scale.set(1.25, 1.25, 1);
         const moonGlowCv = document.createElement('canvas');
         moonGlowCv.width = moonGlowCv.height = 192;
         {
@@ -742,8 +712,9 @@ export default function TerrainScene() {
                 uNeonMid: { value: new THREE.Color(cfg.neonMid) },
                 uBaseLow: { value: new THREE.Color(cfg.baseLow) },
                 uGridCol: { value: new THREE.Color(cfg.gridColor) },
-                uSunPhase: { value: getSolarClock().sunPhase },
+                uSunPhase: { value: getThemedSolarClock().sunPhase },
                 uDayFactor: { value: 0 },
+                uMorning: { value: 0 },
             },
             vertexShader: TERRAIN_VERT,
             fragmentShader: TERRAIN_FRAG,
@@ -766,6 +737,7 @@ export default function TerrainScene() {
         });
         const gridMesh = new THREE.Mesh(gridGeo, gridMat);
         gridMesh.position.set(0, -1.5, -3);
+        gridMesh.visible = false;
         scene.add(gridMesh);
 
         /* ── Flag at summit ───────────────────────────────── */
@@ -1049,6 +1021,18 @@ export default function TerrainScene() {
         const pathGlow2 = new THREE.Line(pathLineGeo, pathGlowMat2);
         scene.add(pathGlow2);
 
+        // Morning: a dirt trail with body, faded in by applyMorning()
+        const trailGeo = new THREE.TubeGeometry(pathCurve, 240, 0.045, 6, false);
+        const trailMat = new THREE.MeshBasicMaterial({
+            color: MORNING_TRAIL_YELLOW,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+        });
+        const trailMesh = new THREE.Mesh(trailGeo, trailMat);
+        trailMesh.visible = false;
+        scene.add(trailMesh);
+
         /* ── Clouds ───────────────────────────────────────── */
         const cloudTex = makeCloudTexture();
         interface Cloud {
@@ -1116,78 +1100,8 @@ export default function TerrainScene() {
             opacity: 0.38,
         });
         const rainLines = new THREE.LineSegments(rainGeo, rainMat);
-        rainLines.visible = theme === 'power';
+        rainLines.visible = false;
         scene.add(rainLines);
-
-        /* ── Autumn leaves (Zen mode) ─────────────────────── */
-        const LEAF_PALETTE = [0xe05820, 0xd4821a, 0xc8a020, 0xa03a18, 0xcc6818];
-        const leafTextures = LEAF_PALETTE.map(makeLeafTexture);
-        interface Leaf {
-            sprite: THREE.Sprite;
-            vx: number;
-            vy: number;
-            vr: number;
-            phase: number;
-        }
-        const LEAF_COUNT = 140;
-        const leaves: Leaf[] = Array.from({ length: LEAF_COUNT }, (_, i) => {
-            const mat = new THREE.SpriteMaterial({
-                map: leafTextures[i % leafTextures.length],
-                transparent: true,
-                depthWrite: false,
-                opacity: 0.72 + Math.random() * 0.25,
-            });
-            const sprite = new THREE.Sprite(mat);
-            const s = 0.28 + Math.random() * 0.42;
-            sprite.scale.set(s, s * 1.2, 1);
-            sprite.position.set(
-                (Math.random() - 0.5) * 44,
-                Math.random() * 16 - 3,
-                (Math.random() - 0.5) * 24 - 4,
-            );
-            sprite.visible = theme === 'zen';
-            scene.add(sprite);
-            return {
-                sprite,
-                vx: (Math.random() - 0.5) * 0.012,
-                vy: -(0.008 + Math.random() * 0.01),
-                vr: (Math.random() - 0.5) * 0.026,
-                phase: Math.random() * Math.PI * 2,
-            };
-        });
-
-        const zenCameraPos = new THREE.Vector3(0, 6.8, 16.2);
-        const zenCameraLookAt = new THREE.Vector3(0, 4.8, -1.4);
-
-        const applyZenOnlyMode = (isZen: boolean) => {
-            skySphere.visible = !isZen;
-            ambient.visible = !isZen;
-            sunLight.visible = !isZen;
-            flash.visible = !isZen;
-            if (isZen) {
-                sunMesh.visible = false;
-                sunGlowSprite.visible = false;
-                moonMesh.visible = false;
-                moonGlowSprite.visible = false;
-            }
-            terrainMesh.visible = !isZen;
-            gridMesh.visible = false;
-            poleMesh.visible = !isZen;
-            flagMesh.visible = !isZen;
-            summitLight.visible = !isZen;
-            pathLine.visible = !isZen;
-            pathGlow.visible = !isZen;
-            pathGlow2.visible = !isZen;
-            rainLines.visible = !isZen && rainLines.visible;
-            for (const { sprite } of clouds) sprite.visible = !isZen;
-            for (const leaf of leaves) leaf.sprite.visible = isZen;
-
-            if (isZen) {
-                flash.intensity = 0;
-            }
-        };
-
-        applyZenOnlyMode(theme === 'zen');
 
         /* ── Resize ───────────────────────────────────────── */
         const resize = () => {
@@ -1223,7 +1137,6 @@ export default function TerrainScene() {
         let flashTimer = 0;
         let flashing = false;
         let skyTimer = 0;
-        let prevTheme = themeRef.current;
 
         const onMorningWarp = (event: Event) => {
             const detail = (
@@ -1243,24 +1156,103 @@ export default function TerrainScene() {
             'sky-morning-warp',
             onMorningWarp as EventListener,
         );
+        const onThemeChange = () => {
+            const to = targetSolar().hour;
+            if (!rm && shownHour !== null) {
+                const span = (((to - shownHour) % 24) + 24) % 24;
+                if (span > 0.01) {
+                    sweep = { from: shownHour, span, start: performance.now() };
+                    sweepHour = shownHour;
+                }
+            }
+            updateCelestial();
+        };
+        window.addEventListener('themechange', onThemeChange);
+
+        /* ── Morning theme blend (eased in the animate loop) ── */
+        const isMorningTheme = () =>
+            document.documentElement.getAttribute('data-theme') === 'light';
+        let morningTarget = isMorningTheme() ? 1 : 0;
+        let morningMix = morningTarget;
+        // Own frame time for the blend: the scene's THREE.Timer is never
+        // update()d, so its delta is always 0
+        let morningLastTs = performance.now();
+
+        /* Theme switch: sweep the sky forward through time, from the hour
+           on show to the new theme's hour (sun sets / night rolls to dawn) */
+        const SKY_SWEEP_MS = 1600;
+        let shownHour: number | null = null;
+        let sweep: { from: number; span: number; start: number } | null =
+            null;
+        let sweepHour: number | null = null;
+        let lastWash = '';
+        const easeInOut = (t: number) =>
+            t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        let sunUp = 1;
+        let sunUpTarget = 1;
+        const fogNight = new THREE.Color(cfg.fogColor);
+        const fogHaze = new THREE.Color(0.3, 0.17, 0.1);
+        const cloudNight = new THREE.Color(...cfg.cloudColor);
+        const cloudDay = new THREE.Color(1, 0.8, 0.66);
+        const flagNight = new THREE.Color(cfg.flagColor);
+        const flagDay = new THREE.Color(MORNING_TRAIL_YELLOW);
+        let flagDayBlend = false;
+
+        function applyMorning() {
+            const k = morningMix * sunUp;
+            skyMat.uniforms.uMorning.value = morningMix;
+            terrainMat.uniforms.uMorning.value = morningMix;
+            (scene.fog as THREE.Fog).color.copy(fogNight).lerp(fogHaze, k);
+            for (const { sprite } of clouds)
+                (sprite.material as THREE.SpriteMaterial).color
+                    .copy(cloudNight)
+                    .lerp(cloudDay, k);
+
+            // Trail: neon line by night, solid dirt trail by morning
+            trailMat.opacity = 0.92 * k;
+            trailMesh.visible = k > 0.01;
+            const neon = k < 0.6;
+            pathLine.visible = neon;
+            pathGlow.visible = neon;
+            pathGlow2.visible = neon;
+
+            // Flag + pole: additive cyan can't show on a bright sky
+            flagMat.color.copy(flagNight).lerp(flagDay, k);
+            flagMat.emissive.copy(flagNight).lerp(flagDay, k);
+            poleMat.color.copy(flagNight).lerp(flagDay, k);
+            const day = k > 0.5;
+            if (day !== flagDayBlend) {
+                flagDayBlend = day;
+                poleMat.blending = day
+                    ? THREE.NormalBlending
+                    : THREE.AdditiveBlending;
+                poleMat.needsUpdate = true;
+            }
+        }
 
         /* ── Celestial ────────────────────────────────────── */
-        function updateCelestial() {
-            if (themeRef.current === 'zen') {
-                sunMesh.visible = false;
-                sunGlowSprite.visible = false;
-                moonMesh.visible = false;
-                moonGlowSprite.visible = false;
-                return;
-            }
-
+        function targetSolar() {
             const warpHour = morningWarpHourRef.current;
+            return morningWarpRef.current && typeof warpHour === 'number'
+                ? getSolarClock(new Date(), warpHour)
+                : getThemedSolarClock();
+        }
+
+        function updateCelestial() {
             const solar =
-                morningWarpRef.current && typeof warpHour === 'number'
-                    ? getSolarClock(new Date(), warpHour)
-                    : getSolarClock();
+                sweepHour !== null
+                    ? getSolarClock(new Date(), sweepHour)
+                    : targetSolar();
+            shownHour = solar.hour;
             const dayFactor = clamp01((solar.sunHeight + 0.12) / 1.05);
             const glareCut = 1 - dayFactor * 0.35;
+            morningTarget = isMorningTheme() ? 1 : 0;
+            sunUpTarget = solar.isDay ? 1 : 0;
+            if (rm) {
+                morningMix = morningTarget;
+                sunUp = sunUpTarget;
+            }
+            applyMorning();
 
             const sp = celestialPos(solar.sunPhase, 18, 12);
             sunMesh.position.copy(sp);
@@ -1294,8 +1286,17 @@ export default function TerrainScene() {
             terrainMat.uniforms.uDayFactor.value = dayFactor;
             // Darken background during day so text above stays readable
             if (overlayRef.current) {
-                const a = (dayFactor * 0.28).toFixed(3);
-                overlayRef.current.style.background = `rgba(0,0,0,${a})`;
+                const morning =
+                    document.documentElement.getAttribute('data-theme') ===
+                    'light';
+                const wash = morning
+                    ? 'rgba(0,0,0,0)'
+                    : `rgba(0,0,0,${(dayFactor * 0.28).toFixed(3)})`;
+                // Written every frame during a sky sweep: skip no-op restyles
+                if (wash !== lastWash) {
+                    lastWash = wash;
+                    overlayRef.current.style.background = wash;
+                }
             }
         }
         updateCelestial();
@@ -1308,51 +1309,40 @@ export default function TerrainScene() {
             rafId = requestAnimationFrame(animate);
             if (document.hidden) return;
 
+            // Hold the scene still while the page's theme reveal runs, so the
+            // reveal has the main thread; the sky sweep starts after it
+            if (document.documentElement.classList.contains('theme-revealing')) {
+                const held = performance.now();
+                morningLastTs = held;
+                if (sweep) sweep.start = held;
+                return;
+            }
+
             // Poll shared storage so sky/terrain stay in sync even if an event was missed.
             readMorningWarpFromStorage();
 
             const delta = rm ? 0 : clock.getDelta();
             const elapsed = rm ? 2.5 : clock.getElapsed();
 
-            /* Theme hot-swap */
-            const cur = themeRef.current;
-            if (cur !== prevTheme) {
-                prevTheme = cur;
-                cfg = THEMES[cur];
-
-                ambient.color.set(cfg.ambientColor);
-                ambient.intensity = cfg.ambientIntensity;
-                sunLight.color.set(cfg.sunColor);
-                sunLight.intensity = cfg.sunIntensity;
-                skyMat.uniforms.uThemeTint.value.set(...cfg.skyTintColor);
-                skyMat.uniforms.uThemeTintStr.value = cfg.skyTintStrength;
-                (scene.fog as THREE.Fog).color.set(cfg.fogColor);
-                (scene.fog as THREE.Fog).near = cfg.fogNear;
-                (scene.fog as THREE.Fog).far = cfg.fogFar;
-
-                terrainMat.uniforms.uNeonPeak.value.set(cfg.neonPeak);
-                terrainMat.uniforms.uNeonMid.value.set(cfg.neonMid);
-                terrainMat.uniforms.uBaseLow.value.set(cfg.baseLow);
-                terrainMat.uniforms.uGridCol.value.set(cfg.gridColor);
-                gridMat.color.set(cfg.gridColor);
-
-                poleMat.color.set(cfg.flagColor);
-                flagMat.color.set(cfg.flagColor);
-                flagMat.emissive.set(cfg.flagColor);
-                summitLight.color.set(cfg.flagColor);
-
-                pathLineMat.color.set(cfg.pathColor);
-                pathGlowMat.color.set(cfg.pathColor);
-                pathGlowMat2.color.set(cfg.pathColor);
-
-                for (const { sprite } of clouds) {
-                    const m = sprite.material as THREE.SpriteMaterial;
-                    m.color.setRGB(...cfg.cloudColor);
-                    const cloudLift =
-                        cur === 'zen' ? 0 : weatherRef.cloud01 * 0.42;
-                    m.opacity = Math.min(0.85, cfg.cloudOpacity + cloudLift);
+            const morningNow = performance.now();
+            if (sweep) {
+                const p = Math.min(1, (morningNow - sweep.start) / SKY_SWEEP_MS);
+                sweepHour = (sweep.from + sweep.span * easeInOut(p)) % 24;
+                if (p >= 1) {
+                    sweep = null;
+                    sweepHour = null;
                 }
-                applyZenOnlyMode(cur === 'zen');
+                updateCelestial();
+            }
+            const morningDt = Math.min(0.1, (morningNow - morningLastTs) / 1000);
+            morningLastTs = morningNow;
+            if (morningMix !== morningTarget || sunUp !== sunUpTarget) {
+                morningMix += (morningTarget - morningMix) * Math.min(1, morningDt * 2.5);
+                if (Math.abs(morningTarget - morningMix) < 0.002)
+                    morningMix = morningTarget;
+                sunUp += (sunUpTarget - sunUp) * Math.min(1, morningDt * 4);
+                if (Math.abs(sunUpTarget - sunUp) < 0.002) sunUp = sunUpTarget;
+                applyMorning();
             }
 
             /* Cloth physics — Verlet integration + spring constraints */
@@ -1364,71 +1354,68 @@ export default function TerrainScene() {
                 Math.sin(elapsed * 1.8) * 0.016 * gustEnv +
                 Math.sin(elapsed * 0.31 + 1.7) * 0.009 * gustEnv;
             // Integrate each particle
-            if (cur !== 'zen') {
-                for (let i = 0; i < clothPts.length; i++) {
-                    const p = clothPts[i];
-                    if (p.pinned) continue;
-                    const row = Math.floor(i / CW);
-                    const col = i % CW;
-                    // Per-row turbulence — rows move independently
-                    const turb =
-                        Math.sin(elapsed * 5.0 + row * 1.5) * 0.013 * gustEnv;
-                    const windZ = baseWind + turb;
-                    const windX =
-                        Math.sin(elapsed * 2.5 + row * 0.8) * 0.004 * gustEnv;
-                    // Dual-freq Y: primary wave + high-freq flutter — prevents equilibrium
-                    // Two incommensurate frequencies (3.5 & 7.3) never cancel together
-                    const windY =
-                        (Math.sin(elapsed * 3.5 - row * 1.4 + col * 0.2) *
-                            0.03 +
-                            Math.sin(elapsed * 7.3 - row * 2.9 + col * 0.4) *
-                                0.012) *
-                        gustEnv;
-                    const vx = (p.pos.x - p.prev.x) * 0.97;
-                    const vy = (p.pos.y - p.prev.y) * 0.97;
-                    const vz = (p.pos.z - p.prev.z) * 0.97;
-                    p.prev.copy(p.pos);
-                    p.pos.x += vx + windX;
-                    p.pos.y += vy - 0.0015 + windY;
-                    p.pos.z += vz + windZ;
-                    // Pull gently back toward rest grid to keep a rectangular silhouette.
-                    p.pos.lerp(p.rest, 0.055);
-                }
-                // Slightly tighter constraints for natural cloth continuity.
-                for (let iter = 0; iter < 4; iter++) {
-                    for (const s of clothSprings) {
-                        const a = clothPts[s.a],
-                            b = clothPts[s.b];
-                        const dx = b.pos.x - a.pos.x;
-                        const dy = b.pos.y - a.pos.y;
-                        const dz = b.pos.z - a.pos.z;
-                        const dist =
-                            Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5;
-                        const c = ((dist - s.rest) / dist) * 0.5;
-                        if (!a.pinned) {
-                            a.pos.x += dx * c;
-                            a.pos.y += dy * c;
-                            a.pos.z += dz * c;
-                        }
-                        if (!b.pinned) {
-                            b.pos.x -= dx * c;
-                            b.pos.y -= dy * c;
-                            b.pos.z -= dz * c;
-                        }
+            for (let i = 0; i < clothPts.length; i++) {
+                const p = clothPts[i];
+                if (p.pinned) continue;
+                const row = Math.floor(i / CW);
+                const col = i % CW;
+                // Per-row turbulence — rows move independently
+                const turb =
+                    Math.sin(elapsed * 5.0 + row * 1.5) * 0.013 * gustEnv;
+                const windZ = baseWind + turb;
+                const windX =
+                    Math.sin(elapsed * 2.5 + row * 0.8) * 0.004 * gustEnv;
+                // Dual-freq Y: primary wave + high-freq flutter — prevents equilibrium
+                // Two incommensurate frequencies (3.5 & 7.3) never cancel together
+                const windY =
+                    (Math.sin(elapsed * 3.5 - row * 1.4 + col * 0.2) *
+                        0.03 +
+                        Math.sin(elapsed * 7.3 - row * 2.9 + col * 0.4) *
+                            0.012) *
+                    gustEnv;
+                const vx = (p.pos.x - p.prev.x) * 0.97;
+                const vy = (p.pos.y - p.prev.y) * 0.97;
+                const vz = (p.pos.z - p.prev.z) * 0.97;
+                p.prev.copy(p.pos);
+                p.pos.x += vx + windX;
+                p.pos.y += vy - 0.0015 + windY;
+                p.pos.z += vz + windZ;
+                // Pull gently back toward rest grid to keep a rectangular silhouette.
+                p.pos.lerp(p.rest, 0.055);
+            }
+            // Slightly tighter constraints for natural cloth continuity.
+            for (let iter = 0; iter < 4; iter++) {
+                for (const s of clothSprings) {
+                    const a = clothPts[s.a],
+                        b = clothPts[s.b];
+                    const dx = b.pos.x - a.pos.x;
+                    const dy = b.pos.y - a.pos.y;
+                    const dz = b.pos.z - a.pos.z;
+                    const dist =
+                        Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-5;
+                    const c = ((dist - s.rest) / dist) * 0.5;
+                    if (!a.pinned) {
+                        a.pos.x += dx * c;
+                        a.pos.y += dy * c;
+                        a.pos.z += dz * c;
+                    }
+                    if (!b.pinned) {
+                        b.pos.x -= dx * c;
+                        b.pos.y -= dy * c;
+                        b.pos.z -= dz * c;
                     }
                 }
-                // Upload to GPU
-                for (let i = 0; i < clothPts.length; i++) {
-                    const { pos } = clothPts[i];
-                    flagPos.setXYZ(i, pos.x, pos.y, pos.z);
-                }
-                flagPos.needsUpdate = true;
             }
+            // Upload to GPU
+            for (let i = 0; i < clothPts.length; i++) {
+                const { pos } = clothPts[i];
+                flagPos.setXYZ(i, pos.x, pos.y, pos.z);
+            }
+            flagPos.needsUpdate = true;
 
             /* Lightning */
             const stormActive =
                 !rm &&
-                cur !== 'zen' &&
                 weatherRef.storm &&
                 weatherRef.precip01 > 0.2;
             if (stormActive) {
@@ -1453,30 +1440,28 @@ export default function TerrainScene() {
             }
 
             /* Clouds + scroll boost */
-            if (!rm && cur !== 'zen') {
+            if (!rm) {
                 const boost = Math.max(0, scrollVel * 0.025);
                 scrollVel *= 0.88;
                 for (const { sprite, speed, wrapX } of clouds) {
                     sprite.position.x += speed * (1 + boost);
                     const m = sprite.material as THREE.SpriteMaterial;
                     const cloudLift = weatherRef.cloud01 * 0.42;
-                    m.opacity = Math.min(0.85, cfg.cloudOpacity + cloudLift);
+                    m.opacity = Math.min(
+                        0.85,
+                        cfg.cloudOpacity + cloudLift + morningMix * sunUp * 0.3,
+                    );
                     if (sprite.position.x > wrapX) sprite.position.x = -wrapX;
                 }
             }
 
             /* Rain */
-            const rainThreshold = cur === 'power' ? 0.06 : 0.16;
-            const rainActive =
-                !rm && cur !== 'zen' && weatherRef.precip01 > rainThreshold;
+            const rainActive = !rm && weatherRef.precip01 > 0.16;
             rainLines.visible = rainActive;
             if (rainActive) {
                 const rainBoost =
                     weatherRef.precip01 * 0.8 + weatherRef.wind01 * 0.35;
-                rainMat.opacity =
-                    cur === 'power'
-                        ? 0.25 + weatherRef.precip01 * 0.45
-                        : 0.15 + weatherRef.precip01 * 0.32;
+                rainMat.opacity = 0.15 + weatherRef.precip01 * 0.32;
                 for (let i = 0; i < RAIN_COUNT; i++) {
                     const d = rainDrops[i];
                     d.y -= d.speed * (1 + rainBoost);
@@ -1497,40 +1482,6 @@ export default function TerrainScene() {
                 ).needsUpdate = true;
             }
 
-            /* Leaves */
-            if (cur === 'zen' && !rm) {
-                const repelX = mouse.x * 12;
-                const repelY = 4.5 - mouse.y * 5.5;
-                const repelRadius = 4.2;
-                const repelRadius2 = repelRadius * repelRadius;
-                for (const leaf of leaves) {
-                    const dx = leaf.sprite.position.x - repelX;
-                    const dy = leaf.sprite.position.y - repelY;
-                    const d2 = dx * dx + dy * dy;
-                    if (d2 < repelRadius2) {
-                        const dist = Math.sqrt(Math.max(0.0001, d2));
-                        const force =
-                            ((repelRadius - dist) / repelRadius) * 0.16;
-                        leaf.sprite.position.x += (dx / dist) * force;
-                        leaf.sprite.position.y += (dy / dist) * force * 0.55;
-                    }
-
-                    leaf.sprite.position.x +=
-                        leaf.vx + Math.sin(elapsed * 0.45 + leaf.phase) * 0.009;
-                    leaf.sprite.position.y += leaf.vy;
-                    (leaf.sprite.material as THREE.SpriteMaterial).rotation +=
-                        leaf.vr;
-                    if (leaf.sprite.position.y < -5) {
-                        leaf.sprite.position.y = 14 + Math.random() * 5;
-                        leaf.sprite.position.x = (Math.random() - 0.5) * 44;
-                    }
-                    if (leaf.sprite.position.x > 22)
-                        leaf.sprite.position.x = -22;
-                    if (leaf.sprite.position.x < -22)
-                        leaf.sprite.position.x = 22;
-                }
-            }
-
             /* Star twinkle time */
             skyMat.uniforms.uTime.value = elapsed;
 
@@ -1542,41 +1493,25 @@ export default function TerrainScene() {
             }
 
             /* Camera */
-            if (cur === 'zen') {
-                camera.position.x +=
-                    (zenCameraPos.x - camera.position.x) * 0.04;
-                camera.position.y +=
-                    (zenCameraPos.y - camera.position.y) * 0.04;
-                camera.position.z +=
-                    (zenCameraPos.z - camera.position.z) * 0.04;
-                camera.lookAt(
-                    zenCameraLookAt.x,
-                    zenCameraLookAt.y,
-                    zenCameraLookAt.z,
-                );
-            } else {
-                const maxScroll = Math.max(
-                    1,
-                    document.documentElement.scrollHeight - window.innerHeight,
-                );
-                const rawScrollT = Math.min(1, window.scrollY / maxScroll);
-                // Very slow ease — glides, not flies
-                smoothScrollT += (rawScrollT - smoothScrollT) * 0.018;
-                const camBase = camPath.getPoint(smoothScrollT);
-                const lookAt = lookPath.getPoint(smoothScrollT);
-                // Reduced mouse parallax
-                const tgtX = camBase.x + mouse.x * 0.7;
-                const tgtY = camBase.y - mouse.y * 0.3;
-                camera.position.x += (tgtX - camera.position.x) * 0.03;
-                camera.position.y += (tgtY - camera.position.y) * 0.03;
-                camera.position.z += (camBase.z - camera.position.z) * 0.03;
-                camera.lookAt(lookAt.x, lookAt.y, lookAt.z);
-            }
+            const maxScroll = Math.max(
+                1,
+                document.documentElement.scrollHeight - window.innerHeight,
+            );
+            const rawScrollT = Math.min(1, window.scrollY / maxScroll);
+            // Very slow ease — glides, not flies
+            smoothScrollT += (rawScrollT - smoothScrollT) * 0.018;
+            const camBase = camPath.getPoint(smoothScrollT);
+            const lookAt = lookPath.getPoint(smoothScrollT);
+            // Reduced mouse parallax
+            const tgtX = camBase.x + mouse.x * 0.7;
+            const tgtY = camBase.y - mouse.y * 0.3;
+            camera.position.x += (tgtX - camera.position.x) * 0.03;
+            camera.position.y += (tgtY - camera.position.y) * 0.03;
+            camera.position.z += (camBase.z - camera.position.z) * 0.03;
+            camera.lookAt(lookAt.x, lookAt.y, lookAt.z);
 
-            if (cur !== 'zen') {
-                // Keep cloth surface readable for users while staying attached to pole.
-                updateFlagFacing();
-            }
+            // Keep cloth surface readable for users while staying attached to pole.
+            updateFlagFacing();
 
             renderer.render(scene, camera);
         };
@@ -1598,13 +1533,14 @@ export default function TerrainScene() {
                 'sky-morning-warp',
                 onMorningWarp as EventListener,
             );
+            window.removeEventListener('themechange', onThemeChange);
             skyMat.dispose();
             (sunMesh.material as THREE.Material).dispose();
             sunGeo.dispose();
             sunGlowTex.dispose();
             (sunGlowSprite.material as THREE.SpriteMaterial).dispose();
-            (moonMesh.material as THREE.Material).dispose();
-            moonGeo.dispose();
+            moonMesh.material.dispose();
+            moonTex.dispose();
             moonGlowTex.dispose();
             (moonGlowSprite.material as THREE.SpriteMaterial).dispose();
             terrainGeo.dispose();
@@ -1620,14 +1556,13 @@ export default function TerrainScene() {
             pathLineMat.dispose();
             pathGlowMat.dispose();
             pathGlowMat2.dispose();
+            trailGeo.dispose();
+            trailMat.dispose();
             cloudTex.dispose();
             for (const { sprite } of clouds)
                 (sprite.material as THREE.SpriteMaterial).dispose();
             rainGeo.dispose();
             rainMat.dispose();
-            for (const t of leafTextures) t.dispose();
-            for (const leaf of leaves)
-                (leaf.sprite.material as THREE.SpriteMaterial).dispose();
             renderer.dispose();
             if (container.contains(renderer.domElement))
                 container.removeChild(renderer.domElement);

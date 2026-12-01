@@ -26,7 +26,7 @@
     z-index: -1;
 }
 
-:global([data-theme='professional']) .footer::before {
+.footer::before {
     background: linear-gradient(
         180deg,
         #4d79aa 0%,
@@ -36,23 +36,14 @@
     );
 }
 
-:global([data-theme='power']) .footer::before {
+/* Morning: dawn — ember horizon down into indigo */
+:global(html[data-theme='light']) .footer::before {
     background: linear-gradient(
         180deg,
-        #2f1d4c 0%,
-        #23153f 28%,
-        #170f30 58%,
-        #0a0718 100%
-    );
-}
-
-:global([data-theme='zen']) .footer::before {
-    background: linear-gradient(
-        180deg,
-        #56795b 0%,
-        #3f6148 32%,
-        #2b4632 62%,
-        #182a1f 100%
+        #7a4424 0%,
+        #4e2c2e 34%,
+        #2a1b38 62%,
+        #0f0d1e 100%
     );
 }
 

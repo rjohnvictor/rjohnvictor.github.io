@@ -16,7 +16,7 @@ import {
     createFilterOptions,
 } from '@mui/material';
 import type { Dictionary } from '@/types/dictionary';
-import NavLogo from '@/components/NavLogo';
+import { RjvThemeToggle } from '@/components/rjv-theme/RjvThemeToggle';
 import styles from './Navbar.module.css';
 
 interface Props {
@@ -63,11 +63,9 @@ export default function Navbar({ dict, locale }: Props) {
     const NAV_LINKS = useMemo(
         () => [
             { label: dict.nav.about, href: '#about' },
-            { label: dict.nav.skills, href: '#skills' },
             { label: dict.nav.experience, href: '#experience' },
-            { label: dict.nav.achievements, href: '#achievements' },
-            { label: dict.nav.education, href: '#education' },
             { label: dict.nav.featuredWork, href: '#featured-work' },
+            { label: dict.nav.achievements, href: '#achievements' },
             {
                 label: dict.nav.technicalContributions,
                 href: '#technical-contributions',
@@ -80,10 +78,8 @@ export default function Navbar({ dict, locale }: Props) {
     const getSectionIcon = (href: string): string => {
         if (href === '#hero') return 'home';
         if (href === '#about') return 'person';
-        if (href === '#skills') return 'code';
         if (href === '#experience') return 'work';
         if (href === '#achievements') return 'workspace_premium';
-        if (href === '#education') return 'school';
         if (href === '#featured-work') return 'star';
         if (href === '#technical-contributions') return 'build';
         if (href === '#manifesto') return 'flag';
@@ -238,6 +234,8 @@ export default function Navbar({ dict, locale }: Props) {
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
+        // A refresh or hash link can land mid-page without firing a scroll event.
+        onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
@@ -323,7 +321,9 @@ export default function Navbar({ dict, locale }: Props) {
                 data-scrolled={scrolled}
             >
                 <div className={styles.inner}>
-                    <NavLogo />
+                    <div className={styles.brand}>
+                        <RjvThemeToggle />
+                    </div>
 
                     {/* Desktop nav */}
                     {!isCompactView && (
@@ -483,20 +483,16 @@ export default function Navbar({ dict, locale }: Props) {
                                 >
                                     {link.href === '#about'
                                         ? 'person'
-                                        : link.href === '#skills'
-                                          ? 'code'
-                                          : link.href === '#experience'
+                                        : link.href === '#experience'
                                             ? 'work'
                                             : link.href === '#achievements'
                                               ? 'workspace_premium'
-                                              : link.href === '#education'
-                                                ? 'school'
-                                                : link.href === '#featured-work'
-                                                  ? 'star'
-                                                  : link.href ===
-                                                      '#technical-contributions'
-                                                    ? 'build'
-                                                    : 'mail'}
+                                              : link.href === '#featured-work'
+                                                ? 'star'
+                                                : link.href ===
+                                                    '#technical-contributions'
+                                                  ? 'build'
+                                                  : 'mail'}
                                 </span>
                                 {link.label}
                             </a>
@@ -593,8 +589,9 @@ export default function Navbar({ dict, locale }: Props) {
                         width: 'min(720px, 100%)',
                         borderRadius: '16px',
                         border: '1px solid var(--border)',
-                        bgcolor: 'rgba(8, 12, 16, 0.92)',
-                        boxShadow: '0 24px 80px rgba(0,0,0,0.55)',
+                        bgcolor:
+                            'color-mix(in srgb, var(--bg) 92%, transparent)',
+                        boxShadow: '0 24px 80px rgba(var(--shadow-rgb), 0.55)',
                         overflow: 'hidden',
                     }}
                 >
@@ -741,10 +738,11 @@ export default function Navbar({ dict, locale }: Props) {
                                     mt: 0.5,
                                     borderRadius: 2,
                                     border: '1px solid var(--border)',
-                                    bgcolor: 'rgba(8, 12, 16, 0.96)',
+                                    bgcolor:
+                                        'color-mix(in srgb, var(--bg) 96%, transparent)',
                                     color: 'var(--text-primary)',
                                     boxShadow:
-                                        '0 14px 36px rgba(0, 0, 0, 0.45)',
+                                        '0 14px 36px rgba(var(--shadow-rgb), 0.45)',
                                 },
                             },
                             listbox: {

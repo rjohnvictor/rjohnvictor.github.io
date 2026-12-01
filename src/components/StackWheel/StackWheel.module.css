@@ -1,0 +1,434 @@
+/* Area hues (--area-*) live in globals.css: three validated categorical
+   slots plus grey, because a wheel puts every hue beside every other. */
+.figure {
+    margin: 0 0 2.5rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+}
+
+.figure [data-area='frontend'] { --area: var(--area-frontend); }
+.figure [data-area='backend'] { --area: var(--area-backend); }
+.figure [data-area='cloudDevops'] { --area: var(--area-cloudDevops); }
+.figure [data-area='interests'] { --area: var(--area-interests); }
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+/* Projects / Work spans */
+.views {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+}
+
+.viewButton {
+    padding: 0.35rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+}
+
+.viewButton[aria-pressed='true'] {
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--text-primary);
+}
+
+.viewButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ─── Bubbles: the stack by work span ─────────────────────── */
+.cluster,
+.leaf {
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+}
+
+.cluster[data-lit='false'],
+.leaf[data-lit='false'] {
+    opacity: 0.25;
+}
+
+/* A cluster wears its area's hue: a light wash and a firmer ring. */
+/* Leadership & delivery holds no technology, so it takes no hue: three
+   hues are all that stay distinct when every bubble can sit by every other
+   (and dawn's amber accent would read as Backend's orange). Its dashed,
+   unfilled ring tells it apart instead. */
+.figure [data-area='leadership'] {
+    --area: var(--text-muted);
+}
+
+.cluster[data-area='leadership'] .clusterBubble {
+    fill: none;
+    stroke-dasharray: 6 5;
+}
+
+.clusterBubble {
+    fill: color-mix(in srgb, var(--area) 9%, transparent);
+    stroke: color-mix(in srgb, var(--area) 55%, transparent);
+    stroke-width: 1.5;
+}
+
+.cluster[data-top='false'] .clusterBubble {
+    fill: color-mix(in srgb, var(--area) 14%, transparent);
+    stroke-dasharray: 4 4;
+}
+
+.cluster:hover .clusterBubble {
+    stroke: var(--accent);
+}
+
+.clusterLabel {
+    fill: var(--text-primary);
+    font-size: 17px;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--bg-card);
+    stroke-width: 5px;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.clusterLabel[data-lit='false'] {
+    opacity: 0.25;
+}
+
+.clusterLabel[data-top='false'] {
+    font-size: 14px;
+    fill: var(--text-secondary);
+}
+
+.leafBubble {
+    fill: color-mix(in srgb, var(--area) 22%, var(--bg-card));
+    stroke: var(--area);
+    stroke-width: 1.5;
+}
+
+/* A practice: a work span with no technology */
+.leaf[data-kind='practice'] .leafBubble {
+    fill: var(--bg-card);
+    stroke: var(--text-muted);
+    stroke-dasharray: 3 4;
+}
+
+.leaf:hover .leafBubble {
+    stroke-width: 3;
+}
+
+.leafLabel {
+    fill: var(--text-primary);
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.title {
+    color: var(--text-secondary);
+    font-family: var(--font-geist-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) 1fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+/* ─── Project list ─────────────────────────────────────────── */
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.sideLabel {
+    margin: 1.25rem 0 0.35rem;
+    color: var(--text-muted);
+    font-family: var(--font-geist-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.spans {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.span {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+/* A technical span is a filter: point at it to light its technologies. */
+.spanButton {
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.78rem;
+    border-color: rgba(var(--accent-rgb), 0.35);
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.spanButton:hover,
+.spanButton:focus-visible,
+.spanButton[aria-pressed='true'] {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.spanButton[data-lit='false'] {
+    opacity: 0.4;
+}
+
+.projectList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.projectButton {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.projectButton:hover,
+.projectButton:focus-visible,
+.projectButton[aria-pressed='true'] {
+    border-color: var(--glass-border-hover);
+    background: rgba(var(--accent-rgb), 0.06);
+    outline: none;
+}
+
+.projectButton[data-lit='false'] {
+    opacity: 0.4;
+}
+
+/* ─── Wheel ───────────────────────────────────────────────── */
+.wheel {
+    width: 100%;
+    max-width: 640px;
+    justify-self: center;
+    overflow: visible;
+}
+
+.orbit {
+    fill: none;
+    stroke: rgba(var(--ink-rgb), 0.07);
+    stroke-dasharray: 2 6;
+}
+
+.link {
+    fill: none;
+    stroke: var(--area);
+    stroke-width: 2;
+    stroke-opacity: 0.35;
+    transition: stroke-opacity 0.25s ease;
+}
+
+[data-active='true'] > .link[data-lit='true'] {
+    stroke-opacity: 0.95;
+}
+
+[data-active='true'] > .link[data-lit='false'] {
+    stroke-opacity: 0.05;
+}
+
+.tech,
+.project {
+    transition: opacity 0.25s ease;
+}
+
+.tech[data-lit='false'],
+.project[data-lit='false'] {
+    opacity: 0.25;
+}
+
+.techDot {
+    fill: var(--area);
+    stroke: var(--bg-card);
+    stroke-width: 2;
+}
+
+/* A skill no featured project uses: on the ring, but hollow. */
+.techDot[data-used='false'] {
+    fill: var(--bg-card);
+    stroke: var(--area);
+}
+
+.techLabel {
+    fill: var(--text-secondary);
+    font-size: 17px;
+}
+
+.tech[data-lit='true'] .techLabel {
+    fill: var(--text-primary);
+}
+
+.projectDot {
+    fill: var(--bg-card);
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.project:hover .projectDot {
+    fill: rgba(var(--accent-rgb), 0.18);
+}
+
+.projectLabel {
+    fill: var(--text-primary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* ─── Tag cloud (small screens) ───────────────────────────── */
+.tagCloud {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    transition: opacity 0.2s ease;
+}
+
+.tag[data-lit='false'] {
+    opacity: 0.3;
+}
+
+/* ─── Caption + legend ────────────────────────────────────── */
+/* Always two lines tall, so a long list never pushes the page down; the
+   nodes it names are lit on the map anyway. */
+.caption {
+    height: calc(2 * 1.5em);
+    margin: 1rem 0 0.75rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.legendItem:hover,
+.legendItem:focus-visible {
+    border-color: var(--glass-border-hover);
+    outline: none;
+}
+
+.legendItem[data-lit='false'] {
+    opacity: 0.4;
+}
+
+.swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--area);
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .wheel {
+        display: none;
+    }
+
+    .tagCloud {
+        display: flex;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link,
+    .tech,
+    .project,
+    .tag,
+    .projectButton {
+        transition: none;
+    }
+}

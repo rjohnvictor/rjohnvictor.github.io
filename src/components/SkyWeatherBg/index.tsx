@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRjvTheme } from '@/components/rjv-theme/RjvThemeToggle';
 
 /* ─── Solar maths (simplified, ±5 min accuracy for 13 °N) ── */
 
@@ -20,6 +21,8 @@ interface RegionConfig {
 
 const DEFAULT_REGION_CODE = 'IN-BLR';
 const MORNING_WARP_OFFSET_HOURS = 2.5;
+// Matches TerrainScene: the morning theme shows early dawn.
+const THEME_DAWN_AFTER_SUNRISE_H = 0.75;
 const MORNING_WARP_ENABLED_KEY = 'portfolio-sky-morning-warp-enabled';
 const MORNING_WARP_HOUR_KEY = 'portfolio-sky-morning-warp-hour';
 
@@ -138,8 +141,12 @@ export default function SkyWeatherBg({
     const { rise, set, now } = calcSunTimes(region);
     const realIsDay = now >= rise && now <= set;
     const warpHour = (rise + MORNING_WARP_OFFSET_HOURS) % 24;
+    // The logo toggle's theme picks the sky (the slider still overrides it)
+    const theme = useRjvTheme();
+    const themedNow =
+        theme === 'light' ? rise + THEME_DAWN_AFTER_SUNRISE_H : now;
     const displayNow =
-        manualNow ?? (morningWarp && !realIsDay ? warpHour : now);
+        manualNow ?? (morningWarp && !realIsDay ? warpHour : themedNow);
     const [top, bot] = skyColors(displayNow);
     const titleWidgetRight =
         'calc((100% - min(var(--container-max), 100%)) / 2 + 1.5rem)';

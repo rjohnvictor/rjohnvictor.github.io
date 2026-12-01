@@ -12,10 +12,6 @@
     filter: none;
 }
 
-:global([data-theme='power']) .mark {
-    filter: drop-shadow(0 0 6px var(--accent));
-}
-
 /* ─── LogoType wrapper ────────────────────────────────────── */
 .logoType {
     display: flex;
@@ -23,10 +19,6 @@
     line-height: 1.1;
     font-family: var(--font-roboto), sans-serif;
     white-space: nowrap;
-}
-
-:global([data-theme='power']) .logoType {
-    font-family: var(--font-exo2), sans-serif;
 }
 
 /* ─── Name & subtitle ─────────────────────────────────────── */
