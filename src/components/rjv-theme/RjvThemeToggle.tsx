@@ -12,6 +12,8 @@ import {
     EVENING_START_HOUR,
     MORNING_START_HOUR,
     STORAGE_KEY,
+    TAB_ICON,
+    TAB_ICON_ID,
     THEME_COLOR,
     type Theme,
 } from './theme-init';
@@ -32,9 +34,54 @@ function applyTheme(next: Theme) {
     document
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', THEME_COLOR[next]);
+    setTabIcon(next);
     window.dispatchEvent(
         new CustomEvent('themechange', { detail: { theme: next } }),
     );
+}
+
+/* Point every tab icon link at the theme's logo (see TAB_ICON in
+   theme-init): browsers choose among them by size, not just the last */
+function setTabIcon(theme: Theme) {
+    let link = document.getElementById(TAB_ICON_ID) as HTMLLinkElement | null;
+    if (!link) {
+        link = document.createElement('link');
+        link.id = TAB_ICON_ID;
+        link.rel = 'icon';
+    }
+    if (document.head.lastElementChild !== link) document.head.appendChild(link);
+    document
+        .querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')
+        .forEach((icon) => {
+            icon.type = 'image/png';
+            icon.href = TAB_ICON[theme];
+        });
+}
+
+/*
+ * Next.js streams its metadata icon links in after the inline init script
+ * has run, so keep re-pointing any icon link that arrives later (first load,
+ * language switch). Links already on the theme's icon are left alone, so
+ * this never reacts to its own changes.
+ */
+function useThemedTabIcon() {
+    useEffect(() => {
+        setTabIcon(getRjvTheme());
+        const observer = new MutationObserver((mutations) => {
+            const themed = TAB_ICON[getRjvTheme()];
+            const stale = mutations.some((m) =>
+                [...m.addedNodes].some(
+                    (n) =>
+                        n instanceof HTMLLinkElement &&
+                        n.relList.contains('icon') &&
+                        n.getAttribute('href') !== themed,
+                ),
+            );
+            if (stale) setTabIcon(getRjvTheme());
+        });
+        observer.observe(document.head, { childList: true });
+        return () => observer.disconnect();
+    }, []);
 }
 
 /** Set and remember the visitor's choice (stops following the clock). */
@@ -215,6 +262,7 @@ export function RjvThemeToggle({
     const [switching, setSwitching] = useState(false);
     const firstVisit = useFirstVisitHint(Boolean(hint));
     useClockTheme();
+    useThemedTabIcon();
 
     const toggle = useCallback(
         (event: React.MouseEvent<HTMLButtonElement>) => {

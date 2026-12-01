@@ -2,6 +2,8 @@ import { YEARS_EXPERIENCE } from './career';
 
 export const PERSONAL = {
     name: 'R John Victor',
+    // The profile card's name slot: the hero already shows the full name
+    shortName: 'RJV',
     profileImage: 'https://avatars.githubusercontent.com/rjohnvictor?v=5',
     location: 'India',
     locationMapQuery: 'India',

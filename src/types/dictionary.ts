@@ -60,6 +60,7 @@ export interface Dictionary {
         greeting: string;
         tagline: string;
         profileTitle: string;
+        pillars: string;
         summary: string;
         viewProjects: string;
         getInTouch: string;
@@ -153,6 +154,11 @@ export interface Dictionary {
     featuredWork: {
         chartTitle: string;
         chartHint: string;
+        chartHintTouch: string;
+        usedIn: string;
+        clearSelection: string;
+        exploreFullNetwork: string;
+        closeFullNetwork: string;
         viewProjects: string;
         clusterAi: string;
         clusterLeadership: string;

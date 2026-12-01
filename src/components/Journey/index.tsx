@@ -162,7 +162,10 @@ export default function Journey({ dict }: { dict: Dictionary }) {
             ([entry]) => {
                 if (!entry.isIntersecting) return;
                 io.disconnect();
-                if (reduced) {
+                // Phones start on the latest role: the history autoplay is
+                // usually scrolled past before it reaches today
+                const phone = window.matchMedia('(max-width: 767px)').matches;
+                if (reduced || phone) {
                     setActive(last);
                     return;
                 }
@@ -619,6 +622,11 @@ export default function Journey({ dict }: { dict: Dictionary }) {
                                 </li>
                             ))}
                         </ol>
+                        {/* Phones: "12 / 12" in place of the dots (the
+                            slider already announces the position) */}
+                        <span className={styles.counter} aria-hidden="true">
+                            {active + 1} / {steps.length}
+                        </span>
                         <button
                             type="button"
                             className={styles.navButton}
@@ -689,6 +697,9 @@ function DetailPanel({
     // …advancing by itself every 6 s until the reader takes over.
     const projects = usePager(isNow ? FEATURED_PROJECTS : [], 1, 6000);
     const shownProject = isNow ? projects.visible[0]?.id : undefined;
+    // Phones keep the latest role's projects folded away until asked for
+    // (desktop always shows them; the toggle is hidden there)
+    const [expanded, setExpanded] = useState(false);
 
     // Keep the stack map in step: it traces whichever project is showing,
     // and lets go when the journey moves off the present.
@@ -701,6 +712,7 @@ function DetailPanel({
     return (
         <section
             className={styles.panel}
+            data-expanded={expanded}
             aria-live={projects.playing ? 'off' : 'polite'}
             {...projects.holdProps}
         >
@@ -728,6 +740,20 @@ function DetailPanel({
 
             {isNow ? (
                 <>
+                    <button
+                        type="button"
+                        className={styles.nowToggle}
+                        aria-expanded={expanded}
+                        aria-controls="journey-now"
+                        onClick={() => setExpanded((v) => !v)}
+                    >
+                        {expanded
+                            ? dict.common.showLess
+                            : `${dict.common.showMore}: ${dict.featuredWork.label} (${FEATURED_PROJECTS.length})`}
+                        <span aria-hidden="true" data-expanded={expanded}>
+                            ▾
+                        </span>
+                    </button>
                     <p className={styles.nowHeading}>
                         {dict.featuredWork.label}
                     </p>

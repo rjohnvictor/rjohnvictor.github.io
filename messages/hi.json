@@ -33,8 +33,9 @@
     "hero": {
         "greeting": "नमस्ते, मैं हूं",
         "tagline": "ऐसी चीजें बनाता हूं जो लंबे समय तक टिकें।",
-        "profileTitle": "सॉफ़्टवेयर आर्किटेक्चर · क्लाउड प्लेटफ़ॉर्म · AI इंजीनियरिंग",
-        "summary": "मैं स्केलेबल क्लाउड-नेटिव प्लेटफ़ॉर्म, AI-संचालित समाधान और सहज डिजिटल अनुभव डिज़ाइन और विकसित करता हूँ। {years}+ वर्षों के इंजीनियरिंग अनुभव के साथ, मेरी विशेषज्ञता फ़ुल-स्टैक डेवलपमेंट, डिस्ट्रीब्यूटेड सिस्टम्स, क्लाउड इन्फ्रास्ट्रक्चर और AI इंटीग्रेशन में है। मेरा काम एंटरप्राइज़ आर्किटेक्चर, प्लेटफ़ॉर्म आधुनिकीकरण और इंटेलिजेंट ऑटोमेशन तक फैला है—जटिल सिस्टम डिज़ाइन करने से लेकर कार्यान्वयन का मार्गदर्शन करने, तकनीकी निर्णयों की समीक्षा करने और भरोसेमंद, रखरखाव-योग्य समाधान देने तक। निरंतर सीखने से प्रेरित होकर, मैं सार्थक इंजीनियरिंग चुनौतियों को हल करने और स्थायी प्रभाव डालने वाली तकनीक बनाने पर ध्यान देता हूँ।",
+        "profileTitle": "सोल्यूशंस इंजीनियर",
+        "pillars": "फुल स्टैक · क्लाउड और प्लेटफ़ॉर्म · AI",
+        "summary": "मैं enterprise software को end to end डिज़ाइन और डिलीवर करता हूँ — product interfaces, backend services और cloud platforms तक, AI integration पर बढ़ते फोकस के साथ।",
         "viewProjects": "प्रोजेक्ट्स देखें",
         "getInTouch": "संपर्क करें",
         "yearsExperience": "वर्षों का अनुभव",
@@ -75,7 +76,7 @@
             },
             "expertise": {
                 "label": "विशेषज्ञता",
-                "value": "Full Stack • Platform • UI/UX"
+                "value": "फुल स्टैक • क्लाउड और प्लेटफ़ॉर्म • AI"
             },
             "currentFocus": {
                 "label": "वर्तमान फोकस",
@@ -98,7 +99,7 @@
             "yearsSuffix": "+ years",
             "values": {
                 "profileData": "प्रोफाइल डेटा",
-                "solutionsFullStackPlatform": "सोल्यूशंस • फुल स्टैक • प्लेटफॉर्म",
+                "solutionsFullStackPlatform": "फुल स्टैक • क्लाउड और प्लेटफ़ॉर्म • AI",
                 "solutionsEngineerL4": "सोल्यूशंस इंजीनियर - L4",
                 "watchCollection": "घड़ी संग्रह",
                 "photography": "फोटोग्राफी",
@@ -227,6 +228,11 @@
     "featuredWork": {
         "chartTitle": "काम कैसे जुड़ता है",
         "chartHint": "किसी प्रोजेक्ट पर पॉइंट करें और उसका स्टैक देखें, या किसी तकनीक पर पॉइंट करें और देखें कि वह कहाँ इस्तेमाल हुई।",
+        "chartHintTouch": "किसी project या technology पर टैप करें और उसके connections देखें।",
+        "usedIn": "इनमें इस्तेमाल",
+        "clearSelection": "हटाएँ",
+        "exploreFullNetwork": "पूरा नेटवर्क देखें",
+        "closeFullNetwork": "बंद करें",
         "viewProjects": "प्रोजेक्ट्स",
         "clusterAi": "AI और डेटा",
         "clusterLeadership": "नेतृत्व और डिलीवरी",
@@ -257,10 +263,10 @@
             },
             "aiSurveillanceMcp": {
                 "title": "AI-संचालित Surveillance और MCP इंटीग्रेशन",
-                "status": "Now Working",
+                "status": "In Progress",
                 "category": "AI और सिस्टम आर्किटेक्चर",
                 "impact": [
-                    "enterprise AI integrations, MCP-आधारित tool orchestration, dynamic reporting और automated intelligence workflows पर काम कर रहे हैं।"
+                    "enterprise AI integrations में योगदान — MCP-आधारित tool orchestration, AI-assisted reporting और automated intelligence workflows — architecture और integration planning से implementation तक।"
                 ]
             },
             "activeDisplay": {
@@ -329,7 +335,7 @@
                 "title": "Enterprise Analytics और Custom Widgets",
                 "category": "एंटरप्राइज़ इंजीनियरिंग",
                 "impact": [
-                    "एक enterprise dashboard platform में विशेष analytics widgets, network visualizations और Excel export क्षमताएँ विकसित और इंटीग्रेट कीं।"
+                    "एक enterprise dashboard platform में reusable analytics widgets, network visualizations और Excel export क्षमताएँ बनाईं।"
                 ]
             },
             "platformEngineering": {

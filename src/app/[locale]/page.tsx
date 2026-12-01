@@ -1,7 +1,6 @@
 import { getDictionary } from './dictionaries';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import About from '@/components/About';
 import Experience from '@/components/Experience';
 import Achievements from '@/components/Achievements';
 import FeaturedWork from '@/components/FeaturedWork';
@@ -28,7 +27,6 @@ export default async function LocalePage({
             <Navbar dict={dict} locale={locale} />
             <main>
                 <Hero dict={dict} />
-                <About dict={dict} />
                 <Experience dict={dict} />
                 <FeaturedWork dict={dict} />
                 <Achievements dict={dict} />

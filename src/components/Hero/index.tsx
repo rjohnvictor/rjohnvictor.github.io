@@ -5,6 +5,7 @@ import { PERSONAL } from '@/data/portfolio/personal';
 import { STATS } from '@/data/portfolio/impact';
 import { YEARS_EXPERIENCE } from '@/data/portfolio/career';
 import type { Dictionary } from '@/types/dictionary';
+import { AboutAside } from '@/components/About';
 import styles from './Hero.module.css';
 
 interface Props {
@@ -34,6 +35,7 @@ function HeroProfessional({
             />
 
             <div className={`section-container ${styles.professionalContent}`}>
+                <div className={styles.introGrid}>
                 <div className={styles.professionalInner}>
                     <p className={styles.professionalGreeting}>
                         {dict.hero.greeting}
@@ -44,6 +46,9 @@ function HeroProfessional({
                     <h2 className={styles.professionalTitle}>
                         {dict.hero.profileTitle}
                     </h2>
+                    <p className={styles.professionalPillars}>
+                        {dict.hero.pillars}
+                    </p>
 
                     <p className={styles.professionalSummary}>
                         {dict.hero.summary.replace(
@@ -79,6 +84,9 @@ function HeroProfessional({
                             </div>
                         ))}
                     </div>
+                </div>
+
+                <AboutAside dict={dict} />
                 </div>
             </div>
 

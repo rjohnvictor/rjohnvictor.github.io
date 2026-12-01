@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import styles from './ScrollNavigator.module.css';
 
 const SECTION_FLOW = [
     'hero',
-    'about',
     'experience',
     'featured-work',
     'achievements',
@@ -18,7 +17,6 @@ type SectionFlowId = (typeof SECTION_FLOW)[number];
 
 const SECTION_LABELS: Record<SectionFlowId, string> = {
     'hero': 'Hero',
-    'about': 'About',
     'experience': 'Experience',
     'achievements': 'Achievements',
     'featured-work': 'Featured Work',
@@ -59,8 +57,25 @@ function scrollToSection(id: SectionFlowId) {
     });
 }
 
+// Phones: one Back to top button instead of the up/down pill, shown only
+// after the first screen, so nothing floats over content near the top
+const PHONE_QUERY = '(max-width: 767px)';
+const BACK_TO_TOP_AFTER = 1.2; // viewports scrolled
+
+function subscribePhone(onChange: () => void) {
+    const mq = window.matchMedia(PHONE_QUERY);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+}
+
 export default function ScrollNavigator() {
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [pastFirstScreen, setPastFirstScreen] = useState(false);
+    const isPhone = useSyncExternalStore(
+        subscribePhone,
+        () => window.matchMedia(PHONE_QUERY).matches,
+        () => false,
+    );
 
     useEffect(() => {
         let ticking = false;
@@ -79,6 +94,9 @@ export default function ScrollNavigator() {
             }
 
             setCurrentIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+            setPastFirstScreen(
+                window.scrollY > window.innerHeight * BACK_TO_TOP_AFTER,
+            );
             ticking = false;
         };
 
@@ -177,6 +195,29 @@ export default function ScrollNavigator() {
                 : null,
         [currentIndex],
     );
+
+    if (isPhone) {
+        if (!pastFirstScreen) return null;
+        return (
+            <button
+                type="button"
+                className={styles.backToTop}
+                onClick={() =>
+                    window.scrollTo({
+                        top: 0,
+                        behavior: window.matchMedia(
+                            '(prefers-reduced-motion: reduce)',
+                        ).matches
+                            ? 'auto'
+                            : 'smooth',
+                    })
+                }
+                aria-label="Back to top"
+            >
+                <ArrowIcon direction="up" />
+            </button>
+        );
+    }
 
     if (!prevSection && !nextSection) return null;
 

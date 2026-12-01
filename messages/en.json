@@ -33,8 +33,9 @@
     "hero": {
         "greeting": "Hello, I'm",
         "tagline": "Building things that stand the test of time.",
-        "profileTitle": "Software Architecture · Cloud Platforms · AI Engineering",
-        "summary": "I design and build scalable cloud-native platforms, AI-powered solutions, and intuitive digital experiences. With {years}+ years of engineering experience, I specialize in full-stack development, distributed systems, cloud infrastructure, and AI integration. My work spans enterprise architecture, platform modernization, and intelligent automation—from designing complex systems to guiding implementation, reviewing technical decisions, and delivering reliable, maintainable solutions. Driven by continuous learning, I focus on solving meaningful engineering challenges and building technology that creates lasting impact.",
+        "profileTitle": "Solutions Engineer",
+        "pillars": "Full Stack · Cloud & Platform · AI",
+        "summary": "I design and deliver enterprise software end to end, spanning product interfaces, backend services, and cloud platforms, with a growing focus on AI integration.",
         "viewProjects": "View Projects",
         "getInTouch": "Get in Touch",
         "yearsExperience": "Years Experience",
@@ -75,7 +76,7 @@
             },
             "expertise": {
                 "label": "Expertise",
-                "value": "Full Stack • Platform • UI/UX"
+                "value": "Full Stack • Cloud & Platform • AI"
             },
             "currentFocus": {
                 "label": "Current Focus",
@@ -98,7 +99,7 @@
             "yearsSuffix": "+ years",
             "values": {
                 "profileData": "Profile Data",
-                "solutionsFullStackPlatform": "Solutions • Full Stack • Platform",
+                "solutionsFullStackPlatform": "Full Stack • Cloud & Platform • AI",
                 "solutionsEngineerL4": "Solutions Engineer - L4",
                 "watchCollection": "Watch Collection",
                 "photography": "Photography",
@@ -227,6 +228,11 @@
     "featuredWork": {
         "chartTitle": "How the work connects",
         "chartHint": "Point at a project to trace its stack, or at a technology to see where it was used.",
+        "chartHintTouch": "Tap a project or technology to explore its connections.",
+        "usedIn": "Used in",
+        "clearSelection": "Clear",
+        "exploreFullNetwork": "Explore full network",
+        "closeFullNetwork": "Close",
         "viewProjects": "Projects",
         "clusterAi": "AI & data",
         "clusterLeadership": "Leadership & delivery",
@@ -257,10 +263,10 @@
             },
             "aiSurveillanceMcp": {
                 "title": "AI-Powered Surveillance & MCP Integration",
-                "status": "Now Working",
+                "status": "In Progress",
                 "category": "AI & System Architecture",
                 "impact": [
-                    "Working on enterprise AI integrations, MCP-based tool orchestration, dynamic reporting, and automated intelligence workflows."
+                    "Contributing to enterprise AI integrations — MCP-based tool orchestration, AI-assisted reporting and automated intelligence workflows — from architecture and integration planning through implementation."
                 ]
             },
             "activeDisplay": {
@@ -331,7 +337,7 @@
                 "title": "Enterprise Analytics & Custom Widgets",
                 "category": "Enterprise Engineering",
                 "impact": [
-                    "Developed and integrated specialized analytics widgets, network visualizations, and Excel export capabilities within an enterprise dashboard platform."
+                    "Built reusable analytics widgets, network visualizations, and Excel export capabilities within an enterprise dashboard platform."
                 ]
             },
             "platformEngineering": {

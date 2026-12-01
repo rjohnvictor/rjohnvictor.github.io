@@ -50,6 +50,9 @@ export default function Navbar({ dict, locale }: Props) {
         useState<CommandOption | null>(null);
     const [commandShortcut, setCommandShortcut] = useState('Ctrl+K');
     const languageRef = useRef<HTMLDivElement>(null);
+    const menuToggleRef = useRef<HTMLButtonElement>(null);
+    const mobileNavRef = useRef<HTMLElement>(null);
+    const [activeHref, setActiveHref] = useState<string | null>(null);
 
     const localeOptions = [
         { id: 'en', label: 'EN' },
@@ -232,8 +235,70 @@ export default function Navbar({ dict, locale }: Props) {
         [activeHighlightedOption, filteredNavigationOptions, goToCommandOption],
     );
 
+    // Mobile menu: lock the page behind it, move focus in and keep it there,
+    // close on Escape (focus back to the toggle), and mark the section the
+    // visitor is currently in.
+    useEffect(() => {
+        if (!menuOpen || !isCompactView) return;
+        const nav = mobileNavRef.current;
+        const toggle = menuToggleRef.current;
+
+        const root = document.documentElement;
+        const previousOverflow = root.style.overflow;
+        root.style.overflow = 'hidden';
+
+        const focusables = () =>
+            [
+                toggle,
+                ...(nav
+                    ? nav.querySelectorAll<HTMLElement>(
+                          'a[href], button:not([disabled])',
+                      )
+                    : []),
+            ].filter((el): el is HTMLElement => Boolean(el));
+        focusables()[1]?.focus();
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setMenuOpen(false);
+                toggle?.focus();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = focusables();
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            root.style.overflow = previousOverflow;
+        };
+    }, [menuOpen, isCompactView]);
+
+    // The section the visitor is in, read when the menu opens (the page is
+    // locked while it is open, so it can't change underneath)
+    const sectionInView = () => {
+        const focusLine = window.scrollY + window.innerHeight * 0.38;
+        let current: string | null = null;
+        for (const link of NAV_LINKS) {
+            const el = document.querySelector<HTMLElement>(link.href);
+            if (el && el.getBoundingClientRect().top + window.scrollY <= focusLine)
+                current = link.href;
+        }
+        return current;
+    };
+
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
+        // (mobile menu behaviour lives in its own effect below)
         // A refresh or hash link can land mid-page without firing a scroll event.
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -445,9 +510,15 @@ export default function Navbar({ dict, locale }: Props) {
                     {/* Mobile toggle */}
                     {isCompactView && (
                         <button
-                            onClick={() => setMenuOpen(!menuOpen)}
+                            ref={menuToggleRef}
+                            onClick={() => {
+                                if (!menuOpen) setActiveHref(sectionInView());
+                                setMenuOpen(!menuOpen);
+                            }}
                             className={styles.mobileToggle}
                             aria-label="Toggle menu"
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-nav"
                         >
                             <span
                                 className={`material-symbols-outlined ${styles.mobileToggleIcon}`}
@@ -459,7 +530,11 @@ export default function Navbar({ dict, locale }: Props) {
                 </div>
 
                 {menuOpen && isCompactView && (
-                    <nav className={styles.mobileNav}>
+                    <nav
+                        id="mobile-nav"
+                        ref={mobileNavRef}
+                        className={styles.mobileNav}
+                    >
                         <button
                             type="button"
                             onClick={openCommandPalette}
@@ -483,6 +558,11 @@ export default function Navbar({ dict, locale }: Props) {
                                 href={link.href}
                                 onClick={() => setMenuOpen(false)}
                                 className={styles.mobileNavLink}
+                                aria-current={
+                                    activeHref === link.href
+                                        ? 'location'
+                                        : undefined
+                                }
                             >
                                 <span
                                     className={`material-symbols-outlined ${styles.mobileNavIcon}`}

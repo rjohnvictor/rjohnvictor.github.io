@@ -30,15 +30,15 @@ const BASE_URL = 'https://www.rjohnvictor.com';
 
 const BRAND_NAME = 'R John Victor';
 const SEO_TITLE =
-    'R John Victor | Solutions Engineer | Full Stack, Platform & Cloud Engineer';
+    'R John Victor | Solutions Engineer | Full Stack, Cloud & Platform, AI';
 const DESCRIPTION =
-    `R John Victor is a Solutions Engineer with ${YEARS_EXPERIENCE}+ years of experience building enterprise software, cloud-native platforms, and scalable full-stack applications using React, Next.js, NestJS, Go, AWS, Kubernetes, and TypeScript.`;
+    `R John Victor is a Solutions Engineer with ${YEARS_EXPERIENCE}+ years of experience designing and delivering enterprise software end to end: full-stack applications, cloud-native platforms, and AI integration, using React, Next.js, NestJS, Go, AWS, Kubernetes, and TypeScript.`;
 const SOCIAL_IMAGE_PATH = '/opengraph-image';
 const SOCIAL_IMAGE_FALLBACK_PATH = '/og-fallback.png';
 const SOCIAL_IMAGE_URL = `${BASE_URL}${SOCIAL_IMAGE_PATH}`;
 const SOCIAL_IMAGE_FALLBACK_URL = `${BASE_URL}${SOCIAL_IMAGE_FALLBACK_PATH}`;
 const SOCIAL_IMAGE_ALT =
-    'R John Victor - Solutions Engineer, Full Stack, Platform and Cloud Engineer';
+    'R John Victor - Solutions Engineer: Full Stack, Cloud & Platform, AI';
 
 export async function generateStaticParams() {
     return [{ locale: 'en' }, { locale: 'hi' }, { locale: 'ta' }];

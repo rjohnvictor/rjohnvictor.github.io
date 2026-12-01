@@ -104,9 +104,32 @@
     font-size: clamp(1.25rem, 3.5vw, 2rem);
     font-weight: 400;
     color: var(--text-primary);
-    margin-bottom: 2rem;
+    margin-bottom: 0.6rem;
     letter-spacing: -0.01em;
     line-height: 1.3;
+}
+
+/* The expertise pillars, under the title */
+.professionalPillars {
+    margin: 0 0 1.75rem;
+    color: var(--accent);
+    font-family: var(--font-geist-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+}
+
+/* Hero + About in one card: the intro, and the profile card beside it */
+.introGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+}
+
+@media (max-width: 900px) {
+    .introGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .professionalSummary {
@@ -324,4 +347,32 @@
     box-shadow: var(--glass-control-shadow);
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
+}
+
+/* ─── Phones (Phase 1 mobile pass) ─── */
+@media (max-width: 768px) {
+    /* Text on near-solid backing that thins toward the bottom, so the
+       mountain and its flag show below the copy instead of behind it.
+       Uses the page colour, so it works in both themes and without 3D. */
+    .professionalContent {
+        background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--bg) 90%, transparent) 0%,
+            color-mix(in srgb, var(--bg) 84%, transparent) 55%,
+            color-mix(in srgb, var(--bg) 52%, transparent) 100%
+        );
+    }
+
+    .professionalGreeting {
+        font-size: 0.8125rem;
+        margin-bottom: 0.75rem;
+    }
+}
+
+@media (max-width: 640px) {
+    /* 36–44px; beats the site-wide phone h1 size */
+    .professionalName {
+        font-size: clamp(2.25rem, 10vw, 2.75rem) !important;
+        margin-bottom: 0.75rem;
+    }
 }

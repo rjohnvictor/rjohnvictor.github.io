@@ -129,7 +129,7 @@ function ProfileCard({ dict }: { dict: Dictionary }) {
         <>
             <div className={`${styles.profileFace} ${styles.profileFaceFront}`}>
                 <div className={styles.profileCardTop}>
-                    <p className={styles.profileName}>{PERSONAL.name}</p>
+                    <p className={styles.profileName}>{PERSONAL.shortName}</p>
                     <p className={styles.profileHp}>HP {hp}</p>
                 </div>
 
@@ -323,6 +323,28 @@ function ProfileCard({ dict }: { dict: Dictionary }) {
                   )
                 : null}
         </>
+    );
+}
+
+/*
+ * The hero's right column (Hero and About are one section now): the profile
+ * card and the quick facts. `id="about"` keeps the nav's About link working.
+ */
+export function AboutAside({ dict }: Props) {
+    const d = dict.about;
+    const facts = QUICK_FACT_KEYS.map((key) => d.quickFactItems[key]);
+    return (
+        <aside id="about" className={styles.aside} aria-label={d.label}>
+            <div className={styles.profileWrap}>
+                <ProfileCard dict={dict} />
+            </div>
+            {facts.map((item) => (
+                <div key={item.label} className={styles.factRow}>
+                    <span className={styles.factLabel}>{item.label}</span>
+                    <span className={styles.factValue}>{item.value}</span>
+                </div>
+            ))}
+        </aside>
     );
 }
 

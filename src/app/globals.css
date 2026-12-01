@@ -375,9 +375,10 @@ body::before {
         font-size: 0.91rem;
     }
 
-    /* Reduce section vertical padding on phones. The hero keeps its own:
-       its top padding has to clear the fixed header. */
-    section:not(#hero) {
+    /* Reduce the page sections' vertical padding on phones (top-level only:
+       nested <section>s such as the Journey card keep their own). The hero
+       keeps its own too: its top padding has to clear the fixed header. */
+    main > section:not(#hero) {
         padding-top: 4rem !important;
         padding-bottom: 4rem !important;
     }

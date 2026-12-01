@@ -16,6 +16,7 @@ import {
     TECH_AREA,
     type StackArea,
 } from '@/data/portfolio/stack';
+import { createPortal } from 'react-dom';
 import type { Dictionary } from '@/types/dictionary';
 import Clusters from './Clusters';
 import { ShowMoreButton, useShowMore } from '@/components/ShowMore';
@@ -325,6 +326,41 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
         return () => window.removeEventListener('stack-trace', onTrace);
     }, []);
 
+    // Phones: "Explore full network" opens the labelled wheel full-screen,
+    // pannable. Escape closes it; the page behind is locked meanwhile.
+    const [fullOpen, setFullOpen] = useState(false);
+    const fullOpenerRef = useRef<HTMLButtonElement>(null);
+    const fullScrollRef = useRef<HTMLDivElement>(null);
+    const fullCloseRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (!fullOpen) return;
+        const root = document.documentElement;
+        const previous = root.style.overflow;
+        root.style.overflow = 'hidden';
+        const scroller = fullScrollRef.current;
+        if (scroller) {
+            // Start centred on the wheel
+            scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+            scroller.scrollTop = (scroller.scrollHeight - scroller.clientHeight) / 2;
+        }
+        fullCloseRef.current?.focus();
+        const opener = fullOpenerRef.current;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setFullOpen(false);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            root.style.overflow = previous;
+            opener?.focus();
+        };
+    }, [fullOpen]);
+
+    const clearSelection = () => {
+        setPinned(null);
+        setHover(null);
+    };
+
     const togglePin = (next: NonNullable<Active>) =>
         setPinned((cur) =>
             cur && JSON.stringify(cur) === JSON.stringify(next) ? null : next,
@@ -335,131 +371,13 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
         onMouseLeave: () => setHover(null),
     });
 
-    return (
-        <figure className={styles.figure}>
-            <div className={styles.header}>
-                <figcaption className={styles.title}>
-                    {dict.featuredWork.chartTitle}
-                </figcaption>
-                {/* Two views of one stack: by project, or by work span */}
-                <div className={styles.views}>
-                    {(
-                        [
-                            ['projects', dict.featuredWork.viewProjects],
-                            ['spans', dict.skills.workSpans],
-                        ] as const
-                    ).map(([id, label]) => (
-                        <button
-                            key={id}
-                            type="button"
-                            className={styles.viewButton}
-                            aria-pressed={view === id}
-                            onClick={() => setView(id)}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            <div className={styles.layout}>
-                <div className={styles.side}>
-                {/* Project list: the keyboard and touch way in */}
-                <ol ref={projectListRef} className={styles.projectList}>
-                    {projects.map((p) => {
-                        const next = { kind: 'project', id: p.id } as const;
-                        return (
-                            <li key={p.id}>
-                                <button
-                                    type="button"
-                                    className={styles.projectButton}
-                                    data-project={p.id}
-                                    data-lit={!lit || lit.projects.has(p.id)}
-                                    aria-pressed={
-                                        pinned?.kind === 'project' &&
-                                        pinned.id === p.id
-                                    }
-                                    {...hoverProps(next)}
-                                    onFocus={() => setHover(next)}
-                                    onBlur={() => setHover(null)}
-                                    onClick={() => togglePin(next)}
-                                >
-                                    {titleOf(p.id)}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ol>
-
-                {/* What the work spans beyond any one stack */}
-                <p className={styles.sideLabel}>{dict.skills.workSpans}</p>
-                <ul
-                    id={spansId}
-                    className={`${styles.spans} ${compact ? spanList.animationClass : ''}`}
-                >
-                    {visibleSpans.map((key) => {
-                        const label = dict.skills.spanItems[key];
-                        // Technical spans light their technologies.
-                        if (!SPAN_TECH[key])
-                            return (
-                                <li key={key} className={styles.span}>
-                                    {label}
-                                </li>
-                            );
-                        const next = { kind: 'cluster', key } as const;
-                        return (
-                            <li key={key}>
-                                <button
-                                    type="button"
-                                    className={`${styles.span} ${styles.spanButton}`}
-                                    data-lit={
-                                        active?.kind !== 'cluster' ||
-                                        active.key === key
-                                    }
-                                    aria-pressed={
-                                        pinned?.kind === 'cluster' &&
-                                        pinned.key === key
-                                    }
-                                    {...hoverProps(next)}
-                                    onFocus={() => setHover(next)}
-                                    onBlur={() => setHover(null)}
-                                    onClick={() => togglePin(next)}
-                                >
-                                    {label}
-                                </button>
-                            </li>
-                        );
-                    })}
-                    {compact && spanList.hasMore && (
-                        <li>
-                            <ShowMoreButton
-                                list={spanList}
-                                controls={spansId}
-                                dict={dict}
-                                className={styles.moreChip}
-                            />
-                        </li>
-                    )}
-                </ul>
-                </div>
-
-                {view === 'spans' ? (
-                    <Clusters
-                        dict={dict}
-                        areaOf={(name) =>
-                            techs.find((t) => t.name === name)?.area ??
-                            'interests'
-                        }
-                        litTechs={lit?.techs ?? null}
-                        clusterLabel={clusterLabel}
-                        hoverProps={hoverProps}
-                        onPin={togglePin}
-                    />
-                ) : (
+    // The project–technology wheel. `full`: the labelled version, used by
+    // the phones' "Explore full network" view
+    const wheelSvg = (full: boolean) => (
                     <svg
-                        className={styles.wheel}
+                        className={full ? `${styles.wheel} ${styles.wheelFull}` : styles.wheel}
                         data-active={lit ? 'true' : 'false'}
-                        viewBox={compact ? COMPACT_VIEWBOX : `0 0 ${SIZE} ${SIZE}`}
+                        viewBox={compact && !full ? COMPACT_VIEWBOX : `0 0 ${SIZE} ${SIZE}`}
                         role="img"
                         aria-label={`${dict.featuredWork.chartTitle}: ${projects
                             .map(
@@ -585,6 +503,130 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                             );
                         })}
                     </svg>
+    );
+
+    return (
+        <figure className={styles.figure}>
+            <div className={styles.header}>
+                <figcaption className={styles.title}>
+                    {dict.featuredWork.chartTitle}
+                </figcaption>
+                {/* Two views of one stack: by project, or by work span */}
+                <div className={styles.views}>
+                    {(
+                        [
+                            ['projects', dict.featuredWork.viewProjects],
+                            ['spans', dict.skills.workSpans],
+                        ] as const
+                    ).map(([id, label]) => (
+                        <button
+                            key={id}
+                            type="button"
+                            className={styles.viewButton}
+                            aria-pressed={view === id}
+                            onClick={() => setView(id)}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <div className={styles.layout}>
+                <div className={styles.side}>
+                {/* Project list: the keyboard and touch way in */}
+                <ol ref={projectListRef} className={styles.projectList}>
+                    {projects.map((p) => {
+                        const next = { kind: 'project', id: p.id } as const;
+                        return (
+                            <li key={p.id}>
+                                <button
+                                    type="button"
+                                    className={styles.projectButton}
+                                    data-project={p.id}
+                                    data-lit={!lit || lit.projects.has(p.id)}
+                                    aria-pressed={
+                                        pinned?.kind === 'project' &&
+                                        pinned.id === p.id
+                                    }
+                                    {...hoverProps(next)}
+                                    onFocus={() => setHover(next)}
+                                    onBlur={() => setHover(null)}
+                                    onClick={() => togglePin(next)}
+                                >
+                                    {titleOf(p.id)}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+
+                {/* What the work spans beyond any one stack */}
+                <p className={styles.sideLabel}>{dict.skills.workSpans}</p>
+                <ul
+                    id={spansId}
+                    className={`${styles.spans} ${compact ? spanList.animationClass : ''}`}
+                >
+                    {visibleSpans.map((key) => {
+                        const label = dict.skills.spanItems[key];
+                        // Technical spans light their technologies.
+                        if (!SPAN_TECH[key])
+                            return (
+                                <li key={key} className={styles.span}>
+                                    {label}
+                                </li>
+                            );
+                        const next = { kind: 'cluster', key } as const;
+                        return (
+                            <li key={key}>
+                                <button
+                                    type="button"
+                                    className={`${styles.span} ${styles.spanButton}`}
+                                    data-lit={
+                                        active?.kind !== 'cluster' ||
+                                        active.key === key
+                                    }
+                                    aria-pressed={
+                                        pinned?.kind === 'cluster' &&
+                                        pinned.key === key
+                                    }
+                                    {...hoverProps(next)}
+                                    onFocus={() => setHover(next)}
+                                    onBlur={() => setHover(null)}
+                                    onClick={() => togglePin(next)}
+                                >
+                                    {label}
+                                </button>
+                            </li>
+                        );
+                    })}
+                    {compact && spanList.hasMore && (
+                        <li>
+                            <ShowMoreButton
+                                list={spanList}
+                                controls={spansId}
+                                dict={dict}
+                                className={styles.moreChip}
+                            />
+                        </li>
+                    )}
+                </ul>
+                </div>
+
+                {view === 'spans' ? (
+                    <Clusters
+                        dict={dict}
+                        areaOf={(name) =>
+                            techs.find((t) => t.name === name)?.area ??
+                            'interests'
+                        }
+                        litTechs={lit?.techs ?? null}
+                        clusterLabel={clusterLabel}
+                        hoverProps={hoverProps}
+                        onPin={togglePin}
+                    />
+                ) : (
+                    wheelSvg(false)
                 )}
 
                 {/* Small screens: the same tracing, as tags */}
@@ -593,16 +635,25 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                     className={`${styles.tagCloud} ${compact ? tagList.animationClass : ''}`}
                 >
                     {visibleTags.map((t) => (
-                        <li
-                            key={t.name}
-                            className={styles.tag}
-                            data-lit={!lit || lit.techs.has(t.name)}
-                        >
-                            <span
-                                className={styles.swatch}
-                                data-area={t.area}
-                            />
-                            {t.name}
+                        <li key={t.name}>
+                            <button
+                                type="button"
+                                className={styles.tag}
+                                data-lit={!lit || lit.techs.has(t.name)}
+                                aria-pressed={
+                                    pinned?.kind === 'tech' &&
+                                    pinned.name === t.name
+                                }
+                                onClick={() =>
+                                    togglePin({ kind: 'tech', name: t.name })
+                                }
+                            >
+                                <span
+                                    className={styles.swatch}
+                                    data-area={t.area}
+                                />
+                                {t.name}
+                            </button>
                         </li>
                     ))}
                     {compact && tagList.hasMore && (
@@ -618,9 +669,138 @@ export default function StackWheel({ dict }: { dict: Dictionary }) {
                 </ul>
             </div>
 
-            <p className={styles.caption} aria-live="polite">
-                {caption}
-            </p>
+            {compact ? (
+                <div className={styles.selection} aria-live="polite">
+                    {active?.kind === 'project' ? (
+                        (() => {
+                            const info = dict.featuredWork.projects[active.id];
+                            return (
+                                <>
+                                    <p className={styles.selectionMeta}>
+                                        {[info.category, info.status]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                    <h3 className={styles.selectionTitle}>
+                                        {info.title}
+                                    </h3>
+                                    {info.impact[0] && (
+                                        <p className={styles.selectionText}>
+                                            {info.impact[0]}
+                                        </p>
+                                    )}
+                                </>
+                            );
+                        })()
+                    ) : active?.kind === 'tech' ? (
+                        (() => {
+                            const t = techs.find((x) => x.name === active.name)!;
+                            return (
+                                <>
+                                    <p className={styles.selectionMeta}>
+                                        <span
+                                            className={styles.swatch}
+                                            data-area={t.area}
+                                        />
+                                        {areaLabel(t.area)}
+                                    </p>
+                                    <h3 className={styles.selectionTitle}>
+                                        {t.name}
+                                    </h3>
+                                    {t.projects.length > 0 && (
+                                        <>
+                                            <p className={styles.selectionText}>
+                                                {dict.featuredWork.usedIn}
+                                            </p>
+                                            <ul className={styles.usedIn}>
+                                                {t.projects.map((id) => (
+                                                    <li key={id}>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.usedInButton}
+                                                            onClick={() => {
+                                                                setHover(null);
+                                                                setPinned({
+                                                                    kind: 'project',
+                                                                    id,
+                                                                });
+                                                            }}
+                                                        >
+                                                            {titleOf(id)}
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    )}
+                                </>
+                            );
+                        })()
+                    ) : active ? (
+                        <p className={styles.selectionText}>{caption}</p>
+                    ) : (
+                        <p className={styles.selectionHint}>
+                            {dict.featuredWork.chartHintTouch}
+                        </p>
+                    )}
+                    <div className={styles.selectionActions}>
+                        {active && (
+                            <button
+                                type="button"
+                                className={styles.selectionAction}
+                                onClick={clearSelection}
+                            >
+                                {dict.featuredWork.clearSelection}
+                            </button>
+                        )}
+                        {view !== 'spans' && (
+                            <button
+                                ref={fullOpenerRef}
+                                type="button"
+                                className={styles.selectionAction}
+                                onClick={() => setFullOpen(true)}
+                            >
+                                {dict.featuredWork.exploreFullNetwork}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            ) : (
+                <p className={styles.caption} aria-live="polite">
+                    {caption}
+                </p>
+            )}
+
+            {fullOpen &&
+                createPortal(
+                    <div
+                        className={styles.fullOverlay}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={dict.featuredWork.chartTitle}
+                    >
+                        <div className={styles.fullHeader}>
+                            <p className={styles.title}>
+                                {dict.featuredWork.chartTitle}
+                            </p>
+                            <button
+                                ref={fullCloseRef}
+                                type="button"
+                                className={styles.selectionAction}
+                                onClick={() => setFullOpen(false)}
+                            >
+                                {dict.featuredWork.closeFullNetwork}
+                            </button>
+                        </div>
+                        <div ref={fullScrollRef} className={styles.fullScroller}>
+                            {wheelSvg(true)}
+                        </div>
+                        <p className={styles.fullCaption} aria-live="polite">
+                            {active ? caption : dict.featuredWork.chartHintTouch}
+                        </p>
+                    </div>,
+                    document.body,
+                )}
 
             {/* Pointing at an area lights its nodes on the ring */}
             <ul className={styles.legend}>

@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { PERSONAL } from '@/data/portfolio/personal';
 import { YEARS_EXPERIENCE } from '@/data/portfolio/career';
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
         name: 'R John Victor',
-        short_name: 'RJV',
+        short_name: PERSONAL.shortName,
         description:
             `R John Victor is a Solutions Engineer with ${YEARS_EXPERIENCE}+ years of experience building enterprise software, cloud-native platforms, and scalable full-stack applications using React, Next.js, NestJS, Go, AWS, Kubernetes, and TypeScript.`,
         start_url: '/',
@@ -16,13 +17,13 @@ export default function manifest(): MetadataRoute.Manifest {
                 src: '/icon-192.png',
                 sizes: '192x192',
                 type: 'image/png',
-                purpose: 'maskable',
+                purpose: 'any',
             },
             {
                 src: '/icon.png',
                 sizes: '512x512',
                 type: 'image/png',
-                purpose: 'maskable',
+                purpose: 'any',
             },
             {
                 src: '/apple-icon.png',

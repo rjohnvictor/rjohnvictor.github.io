@@ -573,12 +573,16 @@ export default function TerrainScene() {
         ).matches;
 
         /* ── Renderer ─────────────────────────────────────── */
+        // Phones and tablets: a lighter scene for mid-range devices — lower
+        // pixel ratio (no visible loss at phone densities), no antialiasing,
+        // 30 fps, and less geometry (see LITE below). Desktop is unchanged.
+        const LITE = window.matchMedia('(max-width: 1023px)').matches;
         const renderer = new THREE.WebGLRenderer({
-            antialias: true,
+            antialias: !LITE,
             alpha: false,
             powerPreference: 'high-performance',
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, LITE ? 1.5 : 2));
         renderer.setClearColor(0x000000, 1);
         container.appendChild(renderer.domElement);
 
@@ -710,7 +714,7 @@ export default function TerrainScene() {
         scene.add(moonGlowSprite);
 
         /* ── Terrain mesh ─────────────────────────────────── */
-        const terrainGeo = new THREE.PlaneGeometry(44, 44, 80, 80);
+        const terrainGeo = new THREE.PlaneGeometry(44, 44, LITE ? 56 : 80, LITE ? 56 : 80);
         terrainGeo.rotateX(-Math.PI / 2);
 
         const terrainMat = new THREE.ShaderMaterial({
@@ -1086,7 +1090,7 @@ export default function TerrainScene() {
         // Night: a cool dark-blue cast; morning: the dawn greens as they are
         const treeNightTint = new THREE.Color(0x4a5d80);
         const treeDayTint = new THREE.Color(0xffffff);
-        const TREE_COUNT = 360;
+        const TREE_COUNT = LITE ? 200 : 360;
         const trees = new THREE.InstancedMesh(treeGeo, treeMat, TREE_COUNT);
         const treeTones = [0x2c3a2a, 0x34452f, 0x263224, 0x3d4a2c, 0x2f3b33];
         {
@@ -1145,7 +1149,7 @@ export default function TerrainScene() {
             side: THREE.DoubleSide,
             depthWrite: false,
         });
-        const LEAF_COUNT = 70;
+        const LEAF_COUNT = LITE ? 40 : 70;
         const leaves = new THREE.InstancedMesh(leafGeo, leafMat, LEAF_COUNT);
         const leafTones = [0xe0892b, 0xc96a1f, 0xd9a441, 0x9c7a2a, 0xb4471b];
         const leafState = Array.from({ length: LEAF_COUNT }, () => ({
@@ -1206,9 +1210,46 @@ export default function TerrainScene() {
             scene.add(bird);
             return { bird, left, right, dx, dz, phase: rand() * Math.PI * 2 };
         });
+        // Bats: the night form of the same flock. Scalloped wings, a dusky
+        // grey-violet (pure black would vanish in the night sky)
+        const batWingShape = new THREE.Shape();
+        batWingShape.moveTo(0, 0);
+        batWingShape.lineTo(0.18, 0.13);
+        batWingShape.lineTo(0.4, 0.18);
+        batWingShape.lineTo(0.6, 0.07);
+        batWingShape.lineTo(0.5, -0.01);
+        batWingShape.lineTo(0.42, 0.04);
+        batWingShape.lineTo(0.33, -0.05);
+        batWingShape.lineTo(0.25, 0.01);
+        batWingShape.lineTo(0.15, -0.06);
+        batWingShape.lineTo(0, 0);
+        const batWingGeo = new THREE.ShapeGeometry(batWingShape);
+        const batMat = new THREE.MeshBasicMaterial({
+            color: 0x4a4e6e,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0,
+            fog: false,
+        });
+        const bats = BIRD_OFFSETS.map((_, i) => {
+            const bat = new THREE.Group();
+            const left = new THREE.Mesh(batWingGeo, batMat);
+            const right = new THREE.Mesh(batWingGeo, batMat);
+            right.scale.x = -1;
+            bat.add(left, right);
+            bat.scale.setScalar(0.5 + (i % 3) * 0.07);
+            bat.visible = false;
+            scene.add(bat);
+            return { bat, left, right };
+        });
+
+        // One flock for both themes: birds by morning, bats by night, at the
+        // same positions, so a theme switch cross-fades them mid-flight
         const flock = { x: -24, y: 8.2, z: -9 };
         let morningTime = 0;
 
+        // Runs in both themes, so leaves, clouds and the flock keep moving
+        // through a switch and pick up where they are
         function updateMorningLife(dt: number) {
             morningTime += dt;
             // Leaves drift right and down, swaying and tumbling; wrap around
@@ -1248,6 +1289,21 @@ export default function TerrainScene() {
                 b.left.rotation.z = flap;
                 b.right.rotation.z = -flap;
             }
+            // Bats share each bird's spot, with a quicker flutter and a
+            // small erratic wobble
+            bats.forEach((v, i) => {
+                const b = birds[i];
+                v.bat.position.set(
+                    b.bird.position.x + Math.sin(morningTime * 3.1 + b.phase) * 0.18,
+                    b.bird.position.y + Math.sin(morningTime * 4.3 + b.phase * 2) * 0.12,
+                    b.bird.position.z,
+                );
+                const flutter =
+                    Math.sin(morningTime * 17 + b.phase) * 0.75 +
+                    Math.sin(morningTime * 31 + b.phase) * 0.12;
+                v.left.rotation.z = flutter;
+                v.right.rotation.z = -flutter;
+            });
         }
 
         /* ── Rain (Power mode) ────────────────────────────── */
@@ -1401,6 +1457,8 @@ export default function TerrainScene() {
             leafMat.opacity = 0.9 * k;
             birdMat.opacity = 0.85 * k;
             for (const b of birds) b.bird.visible = life && !rm;
+            batMat.opacity = 0.9 * (1 - k);
+            for (const v of bats) v.bat.visible = k < 0.99 && !rm;
             for (const { sprite } of clouds) sprite.visible = k < 0.99;
 
             // Trail: the same 1px line in both themes. By morning it turns
@@ -1503,9 +1561,17 @@ export default function TerrainScene() {
         const clock = new THREE.Timer();
         let rafId: number;
 
-        const animate = () => {
+        // LITE: draw every other display frame (~30 fps)
+        const LITE_FRAME_MS = 1000 / 31;
+        let lastFrameTs = 0;
+
+        const animate = (ts = 0) => {
             rafId = requestAnimationFrame(animate);
             if (document.hidden) return;
+            if (LITE) {
+                if (ts - lastFrameTs < LITE_FRAME_MS) return;
+                lastFrameTs = ts;
+            }
 
             // Hold the scene still while the page's theme reveal runs, so the
             // reveal has the main thread; the sky sweep starts after it
@@ -1538,7 +1604,7 @@ export default function TerrainScene() {
             }
             const morningDt = Math.min(0.1, (morningNow - morningLastTs) / 1000);
             morningLastTs = morningNow;
-            if (!rm && morningMix * sunUp > 0.01) updateMorningLife(morningDt);
+            if (!rm) updateMorningLife(morningDt);
             if (morningMix !== morningTarget || sunUp !== sunUpTarget) {
                 morningMix += (morningTarget - morningMix) * Math.min(1, morningDt * 2.5);
                 if (Math.abs(morningTarget - morningMix) < 0.002)
@@ -1768,6 +1834,8 @@ export default function TerrainScene() {
             leaves.dispose();
             wingGeo.dispose();
             birdMat.dispose();
+            batWingGeo.dispose();
+            batMat.dispose();
 
             cloudTex.dispose();
             for (const { sprite } of clouds)

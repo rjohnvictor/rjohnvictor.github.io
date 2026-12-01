@@ -417,3 +417,45 @@
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
 }
+
+/* ─── Phones and tablets (Phase 1 mobile pass) ─── */
+@media (max-width: 1023px) {
+    /* A consistent glass bar, clear of the notch */
+    .header,
+    .header[data-scrolled='true'] {
+        background: color-mix(in srgb, var(--bg) 78%, transparent);
+        backdrop-filter: blur(14px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        border-bottom: 1px solid var(--glass-border);
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .inner {
+        padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px)) 0.75rem
+            max(1rem, env(safe-area-inset-left, 0px));
+    }
+
+    /* 44 x 44 touch target */
+    .mobileToggle {
+        width: 44px;
+        height: 44px;
+        border-color: var(--glass-border);
+    }
+
+    .mobileNav {
+        max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .mobileNavLink {
+        min-height: 48px;
+    }
+
+    /* The section the visitor is in */
+    .mobileNavLink[aria-current='location'] {
+        color: var(--text-primary);
+        background: rgba(var(--accent-rgb), 0.08);
+        box-shadow: inset 3px 0 0 var(--accent);
+    }
+}
